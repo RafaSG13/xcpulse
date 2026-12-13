@@ -4,7 +4,7 @@ Your Xcode day in numbers: build history, app size over time, and simulator shor
 
 ## Status
 
-Early bootstrap. Built card by card; see the [board](BOARD_URL).
+Early bootstrap. Built card by card; see the [board](https://github.com/users/RafaSG13/projects/8).
 
 ## Planned commands
 
@@ -56,7 +56,7 @@ Xcode keeps only one or two build logs per project. xcpulse reads each project's
 
 xcpulse is also a learning project, built in small milestones and concrete cards:
 
-1. Take an issue from the **Todo** column of the [board](BOARD_URL) and move it to **In Progress** (WIP limit: at most 2 at a time; GitHub Projects does not enforce it, so it is kept by hand).
+1. Take an issue from the **Todo** column of the [board](https://github.com/users/RafaSG13/projects/8) and move it to **In Progress** (WIP limit: at most 2 at a time; GitHub Projects does not enforce it, so it is kept by hand).
 2. Read its *Aprende* and *Hecho cuando* sections.
 3. Implement it yourself.
 4. Ask for review; once *Hecho cuando* holds, close it (**Done** column).
