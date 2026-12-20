@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>logFormatVersion</key><integer>13</integer>
+  <key>logs</key>
+  <dict>
+    <key>AAAAAAAA-0000-0000-0000-000000000001</key>
+    <dict>
+      <key>domainType</key><string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+      <key>primaryObservable</key>
+      <dict><key>highLevelStatus</key><string>W</string><key>totalNumberOfErrors</key><integer>0</integer><key>totalNumberOfWarnings</key><integer>12</integer></dict>
+      <key>schemeIdentifier-schemeName</key><string>DemoApp</string>
+      <key>timeStartedRecording</key><real>818683100.0</real>
+      <key>timeStoppedRecording</key><real>818683160.5</real>
+      <key>title</key><string>Build DemoApp</string>
+      <key>uniqueIdentifier</key><string>AAAAAAAA-0000-0000-0000-000000000001</string>
+    </dict>
+    <key>AAAAAAAA-0000-0000-0000-000000000002</key>
+    <dict>
+      <key>domainType</key><string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+      <key>primaryObservable</key>
+      <dict><key>highLevelStatus</key><string>S</string><key>totalNumberOfErrors</key><integer>0</integer><key>totalNumberOfWarnings</key><integer>0</integer></dict>
+      <key>schemeIdentifier-schemeName</key><string>DemoApp</string>
+      <key>timeStartedRecording</key><real>818690000.0</real>
+      <key>timeStoppedRecording</key><real>818690245.0</real>
+      <key>title</key><string>Build DemoApp</string>
+      <key>uniqueIdentifier</key><string>AAAAAAAA-0000-0000-0000-000000000002</string>
+    </dict>
+    <key>AAAAAAAA-0000-0000-0000-000000000003</key>
+    <dict>
+      <key>domainType</key><string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+      <key>primaryObservable</key>
+      <dict><key>highLevelStatus</key><string>S</string><key>totalNumberOfErrors</key><integer>0</integer><key>totalNumberOfWarnings</key><integer>0</integer></dict>
+      <key>timeStartedRecording</key><real>818690300.0</real>
+      <key>timeStoppedRecording</key><real>818690302.0</real>
+      <key>title</key><string>Clean DemoApp</string>
+      <key>uniqueIdentifier</key><string>AAAAAAAA-0000-0000-0000-000000000003</string>
+    </dict>
+    <key>AAAAAAAA-0000-0000-0000-000000000009</key>
+    <dict>
+      <key>domainType</key><string>Xcode.IDEActivityLogDomainType.TestLog</string>
+      <key>timeStartedRecording</key><real>818690400.0</real>
+      <key>timeStoppedRecording</key><real>818690500.0</real>
+      <key>title</key><string>Test DemoApp</string>
+      <key>uniqueIdentifier</key><string>AAAAAAAA-0000-0000-0000-000000000009</string>
+    </dict>
+  </dict>
+</dict>
+</plist>
