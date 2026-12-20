@@ -14,18 +14,3 @@ struct XCPulse: ParsableCommand {
         print("xcpulse")
     }
 }
-
-struct FirstArgumentParser: ParsableCommand {
-
-    @Argument(help: "phrase to repeat")
-    var phrase: String
-
-    @Option(help: "The times we repeat an argument")
-    var count: Int = .zero
-
-    func run() throws {
-        for _ in 0..<count {
-            print(phrase)
-        }
-    }
-}
