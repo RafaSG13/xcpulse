@@ -25,5 +25,12 @@ let package = Package(
             dependencies: ["PulseModel"],
             swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")],
         ),
+        .target(name: "PulseXcode", dependencies: ["PulseModel"]),
+        .testTarget(
+            name: "PulseXcodeTests",
+            dependencies: ["PulseXcode", "PulseModel"],
+            resources: [.copy("Fixtures")],
+            swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")],
+        ),
     ]
 )
