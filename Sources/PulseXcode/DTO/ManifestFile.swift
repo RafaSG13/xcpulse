@@ -5,7 +5,7 @@
 //  Created by Rafael Serrano Gamarra on 20/12/2026.
 //
 
- struct ManifestFile: Decodable {
+struct ManifestFile: Decodable {
     let logs: [String: ManifestLog]
 }
 

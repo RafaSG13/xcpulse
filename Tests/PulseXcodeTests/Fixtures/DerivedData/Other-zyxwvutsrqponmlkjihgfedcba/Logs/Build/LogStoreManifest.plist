@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>logFormatVersion</key><integer>13</integer>
+  <key>logs</key>
+  <dict>
+    <key>AAAAAAAA-0000-0000-0000-000000000004</key>
+    <dict>
+      <key>domainType</key><string>Xcode.IDEActivityLogDomainType.BuildLog</string>
+      <key>primaryObservable</key>
+      <dict><key>highLevelStatus</key><string>E</string><key>totalNumberOfErrors</key><integer>2</integer><key>totalNumberOfWarnings</key><integer>1</integer></dict>
+      <key>schemeIdentifier-schemeName</key><string>OtherKit</string>
+      <key>timeStartedRecording</key><real>818700000.0</real>
+      <key>timeStoppedRecording</key><real>818700030.0</real>
+      <key>title</key><string>Build OtherKit</string>
+      <key>uniqueIdentifier</key><string>AAAAAAAA-0000-0000-0000-000000000004</string>
+    </dict>
+  </dict>
+</dict>
+</plist>
