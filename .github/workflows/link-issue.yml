@@ -1,0 +1,42 @@
+name: Link issue
+
+# Branch `feature/m2-01-build-store` -> issue titled "M2-01 ..." -> adds `Closes #N` to the PR body.
+on:
+  pull_request:
+    types: [opened]
+
+permissions:
+  issues: read
+  pull-requests: write
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const match = pr.head.ref.match(/^[^/]+\/(m\d+-\d+)(?:-|$)/i);
+            if (!match) {
+              core.warning(`Branch "${pr.head.ref}" has no card id (expected e.g. feature/m2-01-slug).`);
+              return;
+            }
+            const card = match[1].toUpperCase();
+            const { owner, repo } = context.repo;
+            const found = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'all', per_page: 100,
+            });
+            const issue = found.find(
+              (i) => !i.pull_request && i.title.toUpperCase().startsWith(`${card} `)
+            );
+            if (!issue) {
+              core.warning(`No issue found whose title starts with "${card} ".`);
+              return;
+            }
+            const body = pr.body ?? '';
+            if (new RegExp(`closes\\s+#${issue.number}\\b`, 'i').test(body)) return;
+            await github.rest.pulls.update({
+              owner, repo, pull_number: pr.number,
+              body: `Closes #${issue.number}\n\n${body}`.trimEnd(),
+            });
