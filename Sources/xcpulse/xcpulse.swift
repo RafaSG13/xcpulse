@@ -7,10 +7,7 @@ import ArgumentParser
 struct XCPulse: ParsableCommand {
     static let configuration: CommandConfiguration = CommandConfiguration(
         commandName: "xcpulse",
-        version: "0.1.0-dev"
+        version: "0.1.0-dev",
+        subcommands: [BuildsCommand.self]
     )
-
-    func run() throws {
-        print("xcpulse")
-    }
 }

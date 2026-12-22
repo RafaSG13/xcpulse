@@ -16,11 +16,12 @@ let package = Package(
             name: "xcpulse",
             dependencies: [
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
-                "PulseModel",
+                "PulseFormat",
                 "PulseXcode",
             ],
             swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")],
         ),
+        .target(name: "PulseFormat", dependencies: ["PulseModel"]),
         .target(name: "PulseModel"),
         .testTarget(
             name: "PulseModelTests",
@@ -32,6 +33,11 @@ let package = Package(
             name: "PulseXcodeTests",
             dependencies: ["PulseXcode", "PulseModel"],
             resources: [.copy("Fixtures")],
+            swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")],
+        ),
+        .testTarget(
+            name: "PulseFormatTests",
+            dependencies: ["PulseFormat", "PulseModel"],
             swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")],
         ),
     ]
