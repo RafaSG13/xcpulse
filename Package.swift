@@ -23,6 +23,7 @@ let package = Package(
         ),
         .target(name: "PulseFormat", dependencies: ["PulseModel"]),
         .target(name: "PulseModel"),
+        .target(name: "PulseStore", dependencies: ["PulseModel"]),
         .testTarget(
             name: "PulseModelTests",
             dependencies: ["PulseModel"],
@@ -38,6 +39,11 @@ let package = Package(
         .testTarget(
             name: "PulseFormatTests",
             dependencies: ["PulseFormat", "PulseModel"],
+            swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")],
+        ),
+        .testTarget(
+            name: "PulseStoreTests",
+            dependencies: ["PulseStore"],
             swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")],
         ),
     ]
