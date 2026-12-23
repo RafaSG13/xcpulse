@@ -10,10 +10,10 @@ struct BuildStoreTests {
         FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
     }
 
-    private func record(_ id: String) -> BuildRecord {
+    private func record(_ id: String, startedAt: Double = 1_700_000_000.125) -> BuildRecord {
         BuildRecord(
             id: id, project: "Demo", derivedDataFolder: "Demo-abc", scheme: "Demo",
-            action: .build, startedAt: Date(timeIntervalSince1970: 1_700_000_000.125),
+            action: .build, startedAt: Date(timeIntervalSince1970: startedAt),
             endedAt: Date(timeIntervalSince1970: 1_700_000_012.5), status: .succeeded,
             errors: 0, warnings: 2)
     }
@@ -47,6 +47,52 @@ struct BuildStoreTests {
             .split(separator: "\n")
         #expect(lines.count == 2)
         #expect(try store.load().map(\.id) == ["a", "b"])
+    }
+
+    @Test("sync: primera vez añade todo")
+    func syncFirstTime() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = BuildStore(directory: dir)
+        let result = try store.sync(scanned: [record("a"), record("b"), record("c")])
+        #expect(result.added.count == 3)
+        #expect(result.total == 3)
+    }
+
+    @Test("sync: repetir no añade nada")
+    func syncRepeated() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = BuildStore(directory: dir)
+        let scanned = [record("a"), record("b"), record("c")]
+        _ = try store.sync(scanned: scanned)
+        let result = try store.sync(scanned: scanned)
+        #expect(result.added.isEmpty)
+        #expect(result.total == 3)
+        #expect(try store.load().count == 3)
+    }
+
+    @Test("sync: uno nuevo anterior se devuelve solo y ordenado")
+    func syncOneNew() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = BuildStore(directory: dir)
+        let scanned = [record("a"), record("b"), record("c")]
+        _ = try store.sync(scanned: scanned)
+        let older = record("d", startedAt: 1_600_000_000)
+        let result = try store.sync(scanned: scanned + [older])
+        #expect(result.added == [older])
+        #expect(result.total == 4)
+    }
+
+    @Test("sync: duplicados dentro del scan se cuentan una vez")
+    func syncDuplicateInScan() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = BuildStore(directory: dir)
+        let result = try store.sync(scanned: [record("a"), record("a")])
+        #expect(result.added.count == 1)
+        #expect(result.total == 1)
     }
 
     @Test("línea corrupta lanza corruptLine con su número")

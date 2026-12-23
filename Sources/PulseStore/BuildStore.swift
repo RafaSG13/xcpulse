@@ -69,4 +69,17 @@ public struct BuildStore: Sendable {
         try handle.seekToEnd()
         try handle.write(contentsOf: data)
     }
+
+    /// Appends the scanned records whose `id` is not in the store yet (also deduplicating within `scanned`).
+    /// `added` is sorted by `startedAt` ascending; `total` is the record count after syncing.
+    public func sync(scanned: [BuildRecord]) throws -> SyncResult {
+        let existing = Set(try load().map(\.id))
+        var seen = existing
+        let new =
+            scanned
+            .filter { seen.insert($0.id).inserted }
+            .sorted { $0.startedAt < $1.startedAt }
+        try append(new)
+        return SyncResult(added: new, total: existing.count + new.count)
+    }
 }

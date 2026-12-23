@@ -12,6 +12,6 @@ struct BuildsCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "builds",
         abstract: "Inspect Xcode builds.",
-        subcommands: [BuildsScan.self]
+        subcommands: [BuildsScan.self, BuildsSync.self]
     )
 }
