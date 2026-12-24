@@ -7,6 +7,7 @@
 
 import ArgumentParser
 import Foundation
+import PulseAnalysis
 import PulseFormat
 import PulseStore
 
@@ -42,7 +43,7 @@ struct BuildsList: ParsableCommand {
             return
         }
 
-        let query = BuildListQuery(limit: limit, project: project, scheme: scheme)
+        let query = BuildQuery(project: project, scheme: scheme, limit: limit)
         let matches = query.apply(to: records)
         guard !matches.isEmpty else {
             print("No builds match the given filters.")

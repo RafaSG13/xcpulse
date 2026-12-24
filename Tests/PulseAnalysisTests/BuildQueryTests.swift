@@ -2,10 +2,10 @@ import Foundation
 import PulseModel
 import Testing
 
-@testable import PulseStore
+@testable import PulseAnalysis
 
-@Suite("BuildListQuery")
-struct BuildListQueryTests {
+@Suite("BuildQuery")
+struct BuildQueryTests {
     private func record(
         _ id: String, project: String = "Demo", scheme: String = "Demo", at seconds: Double
     ) -> BuildRecord {
@@ -19,13 +19,21 @@ struct BuildListQueryTests {
     @Test("devuelve los más recientes primero y respeta el límite")
     func newestFirstWithLimit() {
         let records = [record("a", at: 1), record("b", at: 3), record("c", at: 2)]
-        let result = BuildListQuery(limit: 2).apply(to: records)
+        let result = BuildQuery(limit: 2).apply(to: records)
         #expect(result.map(\.id) == ["b", "c"])
+    }
+
+    @Test("mismo startedAt: desempata por id de forma determinista")
+    func tieBreakByID() {
+        let records = [record("c", at: 5), record("a", at: 5), record("b", at: 5)]
+        #expect(BuildQuery(limit: 10).apply(to: records).map(\.id) == ["a", "b", "c"])
+        #expect(
+            BuildQuery(limit: 10).apply(to: records.reversed()).map(\.id) == ["a", "b", "c"])
     }
 
     @Test("límite mayor que el número de registros")
     func limitLargerThanCount() {
-        let result = BuildListQuery(limit: 50).apply(to: [record("a", at: 1)])
+        let result = BuildQuery(limit: 50).apply(to: [record("a", at: 1)])
         #expect(result.map(\.id) == ["a"])
     }
 
@@ -36,15 +44,23 @@ struct BuildListQueryTests {
             record("b", project: "App", scheme: "Release", at: 2),
             record("c", project: "Other", scheme: "Debug", at: 3),
         ]
-        #expect(BuildListQuery(limit: 10, project: "app").apply(to: records).map(\.id) == ["b", "a"])
-        #expect(BuildListQuery(limit: 10, scheme: "DEBUG").apply(to: records).map(\.id) == ["c", "a"])
         #expect(
-            BuildListQuery(limit: 10, project: "App", scheme: "Debug").apply(to: records).map(\.id)
+            BuildQuery(project: "app", limit: 10).apply(to: records).map(\.id) == ["b", "a"])
+        #expect(
+            BuildQuery(scheme: "DEBUG", limit: 10).apply(to: records).map(\.id) == ["c", "a"])
+        #expect(
+            BuildQuery(project: "App", scheme: "Debug", limit: 10).apply(to: records).map(\.id)
                 == ["a"])
+    }
+
+    @Test("sin filtros ni límite devuelve todos, más nuevos primero")
+    func noFiltersNoLimit() {
+        let records = [record("a", at: 1), record("b", at: 3), record("c", at: 2)]
+        #expect(BuildQuery().apply(to: records).map(\.id) == ["b", "c", "a"])
     }
 
     @Test("sin coincidencias devuelve vacío")
     func noMatch() {
-        #expect(BuildListQuery(limit: 10, project: "Nope").apply(to: [record("a", at: 1)]).isEmpty)
+        #expect(BuildQuery(project: "Nope", limit: 10).apply(to: [record("a", at: 1)]).isEmpty)
     }
 }
