@@ -47,4 +47,8 @@ public struct BuildRecord: Codable, Sendable, Hashable, Identifiable {
     public var duration: TimeInterval {
         endedAt.timeIntervalSince(startedAt)
     }
+
+    public var isComparableBuild: Bool {
+        action == .build && (status == .succeeded || status == .warnings)
+    }
 }

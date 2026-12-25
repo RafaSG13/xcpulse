@@ -33,7 +33,8 @@ public func dailyTotals(_ builds: [BuildRecord], calendar: Calendar) -> [DailyTo
 public func todaySummary(
     _ builds: [BuildRecord],
     now: Date,
-    calendar: Calendar)-> DurationSummary? {
+    calendar: Calendar
+) -> DurationSummary? {
     summarize(
         builds
             .filter { $0.action == .build && calendar.isDate($0.startedAt, inSameDayAs: now) }
