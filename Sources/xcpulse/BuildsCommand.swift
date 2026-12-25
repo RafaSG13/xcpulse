@@ -13,7 +13,12 @@ struct BuildsCommand: ParsableCommand {
         commandName: "builds",
         abstract: "Inspect Xcode builds.",
         subcommands: [
-            BuildsScan.self, BuildsSync.self, BuildsList.self, BuildsToday.self, BuildsStats.self,
+            BuildsScan.self,
+            BuildsSync.self,
+            BuildsList.self,
+            BuildsToday.self,
+            BuildsStats.self,
+            BuildsCompare.self,
         ]
     )
 }

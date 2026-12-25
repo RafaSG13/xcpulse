@@ -23,6 +23,11 @@ struct FormatTests {
         #expect(formatDuration(seconds) == expected)
     }
 
+    @Test(arguments: [(29.0, "+29.0%"), (-3.4, "-3.4%"), (0.0, "+0.0%")])
+    func formatPercentSigned(value: Double, expected: String) {
+        #expect(formatPercent(value) == expected)
+    }
+
     @Test("renderTable alinea columnas y recorta espacios finales")
     func renderTableAligns() {
         let table = renderTable(headers: ["A", "BB"], rows: [["xxx", "y"], ["z", ""]])

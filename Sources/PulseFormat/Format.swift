@@ -22,6 +22,11 @@ public func formatDuration(_ seconds: TimeInterval) -> String {
     return "\(total / 3600)h \(twoDigits(total % 3600 / 60))m"
 }
 
+/// `String(format: "%+.1f%%", value)`: "+29.0%", "-3.4%", "+0.0%".
+public func formatPercent(_ value: Double) -> String {
+    String(format: "%+.1f%%", value)
+}
+
 public func renderTable(headers: [String], rows: [[String]]) -> String {
     guard !headers.isEmpty else { return "" }
 
