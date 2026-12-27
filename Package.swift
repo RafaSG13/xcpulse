@@ -19,6 +19,7 @@ let package = Package(
                 "PulseAnalysis",
                 "PulseFormat",
                 "PulseStore",
+                "PulseSystem",
                 "PulseXcode",
             ],
             swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")],
@@ -27,6 +28,12 @@ let package = Package(
         .target(name: "PulseFormat", dependencies: ["PulseModel"]),
         .target(name: "PulseModel"),
         .target(name: "PulseStore", dependencies: ["PulseModel"]),
+        .target(name: "PulseSystem"),
+        .testTarget(
+            name: "PulseSystemTests",
+            dependencies: ["PulseSystem"],
+            swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")],
+        ),
         .testTarget(
             name: "PulseModelTests",
             dependencies: ["PulseModel"],
