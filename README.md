@@ -1,21 +1,121 @@
-# xcpulse
+<p align="center">
+  <img src="assets/xcpulse-logo.svg" alt="xcpulse: a green X with one stroke drawn as a heartbeat trace, next to the name in ASCII art" width="100%">
+</p>
 
-Your Xcode day in numbers: build history, app size over time, and simulator shortcuts.
+<p align="center"><b>What Xcode doesn't tell you: builds, app size, simulators.</b></p>
 
-## Status
+<p align="center">
+  <a href="#installation">Installation</a> · <a href="#quick-start">Quick start</a> · <a href="#usage">Usage</a> · <a href="#roadmap">Roadmap</a>
+</p>
 
-Early bootstrap. Built card by card; see the [board](https://github.com/users/RafaSG13/projects/8).
+<p align="center">
+  <img src="https://img.shields.io/badge/swift-6.4-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Swift 6.4">
+  <img src="https://img.shields.io/badge/macOS-15%2B-047857?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 15 or later">
+  <img src="https://img.shields.io/badge/data-local%20only-10b981?style=for-the-badge" alt="Data local only">
+  <img src="https://img.shields.io/badge/status-in%20development-65a30d?style=for-the-badge" alt="Status in development">
+  <img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License MIT">
+</p>
 
-## Planned commands
+**A local companion for Xcode, not a build system or a cloud service.** Today it keeps your build history and tells you when a scheme gets slower. App size, simulator shortcuts and a menu bar app come next; see the [roadmap](#roadmap).
 
+```sh
+git clone https://github.com/RafaSG13/xcpulse.git && cd xcpulse
+make install
 ```
-xcpulse builds scan [--derived-data PATH]
-xcpulse builds sync [--derived-data PATH]
-xcpulse builds list [--project P] [--scheme S] [--limit 20]
-xcpulse builds today
-xcpulse builds stats [--days 7]
-xcpulse builds compare [--days 7] [--threshold 10]
-xcpulse agent install | uninstall | status
+
+## Highlights
+
+- **History that outlives DerivedData.** Xcode keeps only one or two build logs per project. xcpulse records every build it finds once, in a file it never trims.
+- **Regressions, not impressions.** `builds compare` sets the median of the last days against the days before and calls each scheme a regression, an improvement or noise. With fewer than 5 builds on either side it says `insufficient data`.
+- **The cost of waiting.** `builds today` and `builds stats` add up the time spent on builds, with median, p90 and longest.
+- **Records on its own.** `agent install` loads a launchd agent that syncs every 10 minutes. A file lock keeps it from colliding with a sync you run by hand.
+- **Local by design.** No network access. The history is a JSONL file you can read, grep and delete.
+
+<p align="center">
+  <img src="assets/workflow.svg" alt="How xcpulse works: Xcode writes a LogStoreManifest.plist per project in DerivedData. xcpulse builds sync reads those manifests, run by hand or every 10 minutes by the launchd agent, and appends each new build once to builds.jsonl. The commands builds list, today, stats and compare read that history." width="100%">
+</p>
+
+---
+
+## Installation
+
+```sh
+git clone https://github.com/RafaSG13/xcpulse.git
+cd xcpulse
+make install          # release build, copied to ~/.local/bin/xcpulse
+```
+
+| Requirement | Version |
+| --- | --- |
+| macOS | 15 or later |
+| Swift toolchain | 6.4 or later |
+
+`~/.local/bin` has to be on your `PATH`. Use `make install PREFIX=/other/path` to install under `/other/path/bin`.
+
+## Quick start
+
+```sh
+xcpulse builds sync       # record the builds Xcode has in DerivedData
+xcpulse agent install     # keep recording them every 10 minutes
+```
+
+The outputs below use sample data.
+
+```text
+$ xcpulse builds today
+Today: 9 builds, 7m 58s waiting (median 27s, p90 1m 41s, longest 1m 41s)
+```
+
+```text
+$ xcpulse builds compare
+PROJECT  SCHEME         BASE         HEAD         DELTA   VERDICT
+Nimbus   Nimbus         1m 15s (32)  1m 43s (31)  +37.4%  regression
+Atlas    AtlasKit       31s (6)      25s (8)      -19.1%  improvement
+Nimbus   NimbusWidgets  18s (8)      18s (10)     -3.0%   noise
+```
+
+`BASE` and `HEAD` are the median build time of the previous 7 days and the last 7 days, with the number of builds in parentheses.
+
+## Usage
+
+| Command | What it does |
+| --- | --- |
+| `xcpulse builds scan [--derived-data PATH]` | List the builds found in DerivedData, without recording them |
+| `xcpulse builds sync [--derived-data PATH]` | Record the builds that are not in the history yet |
+| `xcpulse builds list [-p PROJECT] [-s SCHEME] [--limit 20]` | List recorded builds, newest first |
+| `xcpulse builds today` | Show how long you waited for Xcode today |
+| `xcpulse builds stats [--days 7]` | Show build time statistics per day |
+| `xcpulse builds compare [--days 7] [--threshold 10]` | Compare the last days against the days before |
+| `xcpulse agent install` | Record builds automatically every 10 minutes |
+| `xcpulse agent status` | Show whether the agent is loaded and when it last ran |
+| `xcpulse agent uninstall` | Stop recording builds automatically |
+
+The history lives in `~/Library/Application Support/xcpulse/`. Set `XCPULSE_HOME` to keep it somewhere else.
+
+## Roadmap
+
+Work is split into [milestones](https://github.com/RafaSG13/xcpulse/milestones), in this order.
+
+| Area | What it brings | Milestones | Status |
+| --- | --- | --- | --- |
+| Build history | Read, record and compare Xcode builds; background agent | M0-M4 | Done |
+| App size | Measure an `.app`, `.ipa` or `.xcarchive` and see what grew | M5 | Next |
+| Simulator | Deep links, push, permissions, status bar, screenshots, recordings | M6 | Planned |
+| Menu bar | Today's build time, regressions and simulator actions; release v0.1.0 | M7-M8 | Planned |
+| Disk | See and recover the space Xcode takes | M9 | Planned |
+| Build context | Compare build times by branch and by Xcode version | M10 | Planned |
+| More simulator | Clean reinstall, app logs and crash reports | M11 | Planned |
+| Size details | Largest and duplicated files inside an app | M12 | Planned |
+| Notifications | Slow builds and new regressions | M13 | Planned |
+| Compile hotspots | Which targets and files make a build slow | M14 | Planned |
+| Test history | Slow and flaky tests over time | M15 | Planned |
+| Simulator data | UserDefaults, Dynamic Type and contrast | M16 | Planned |
+| Signing | Provisioning profiles about to expire | M17 | Planned |
+
+<details>
+<summary>Planned commands for app size and simulator</summary>
+
+```text
 xcpulse size record PATH [--label TEXT]          # .app, .ipa or .xcarchive
 xcpulse size list [--app BUNDLE_ID] [--limit 20]
 xcpulse size diff [--app BUNDLE_ID] [--source manual|build] [--top 15] [BASE] [HEAD]
@@ -32,35 +132,47 @@ xcpulse sim links
 xcpulse config path
 ```
 
-`--device` defaults to `booted`.
+`--device` will default to `booted`.
 
-## How it works
-
-Xcode keeps only one or two build logs per project. xcpulse reads each project's `LogStoreManifest.plist` in `~/Library/Developer/Xcode/DerivedData`, appends every new build to a JSONL history in `~/Library/Application Support/xcpulse/` (override with `XCPULSE_HOME`), and computes statistics from that history. It uses no network.
+</details>
 
 ## Architecture
 
-| Target | Type | Depends on | Responsibility | Card |
-|---|---|---|---|---|
-| `xcpulse` | executable | all + ArgumentParser | Subcommands, flags, stdout and stderr | M0-01 |
-| `PulseModel` | library | nothing | `BuildRecord`, `SizeSnapshot`, enums. Foundation only | M1-01 |
-| `PulseXcode` | library | PulseModel, PulseSystem (from M5-03) | Read DerivedData, manifests and .app bundles | M1-02 |
-| `PulseFormat` | library | PulseModel | Pure formatting: durations, bytes, tables | M1-04 |
-| `PulseStore` | library | PulseModel | JSONL, `PulseHome`, `PulseConfig`, lock | M2-01 |
-| `PulseAnalysis` | library | PulseModel | Pure statistics and diffs, no I/O | M2-03 |
-| `PulseSystem` | library | nothing | `ProcessRunner` and `LaunchAgent` | M4-01 |
-| `PulseSim` | library | PulseSystem | `SimCommand` and `Simulator` | M6-01 |
-| `XcpulseBar` | executable | PulseModel, PulseXcode, PulseStore, PulseAnalysis, PulseFormat, PulseSim | Menu bar app | M7-01 |
+A thin executable over small libraries. The analysis and formatting ones do no I/O.
 
-## Contributing
+| Target | Depends on | Responsibility |
+| --- | --- | --- |
+| `xcpulse` | all of the below, ArgumentParser | Subcommands, flags, stdout and stderr |
+| `PulseModel` | nothing | `BuildRecord` and its enums |
+| `PulseXcode` | PulseModel | Read DerivedData and its manifests |
+| `PulseStore` | PulseModel | JSONL history, its location and its lock |
+| `PulseAnalysis` | PulseModel | Statistics and comparisons |
+| `PulseFormat` | PulseModel | Durations, percentages and tables |
+| `PulseSystem` | nothing | Run processes and describe the launchd agent |
 
-xcpulse is also a learning project, built in small milestones and concrete cards:
+Two more targets are planned: `PulseSim` (simulator commands, M6) and `XcpulseBar` (menu bar app, M7).
 
-1. Take an issue from the **Todo** column of the [board](https://github.com/users/RafaSG13/projects/8) and move it to **In Progress** (WIP limit: at most 2 at a time; GitHub Projects does not enforce it, so it is kept by hand).
-2. Read its *Aprende* and *Hecho cuando* sections.
-3. Implement it yourself.
-4. Ask for review; once *Hecho cuando* holds, close it (**Done** column).
+## Development
+
+```sh
+make build    # swift build
+make test     # swift test
+make lint     # swift format lint --strict
+make fmt      # format in place
+make check    # lint, build and test
+```
+
+xcpulse is also a learning project, built in small cards. To take one:
+
+1. Pick an [open issue](https://github.com/RafaSG13/xcpulse/issues). Milestones that touch something new start with a spike.
+2. Read *Objetivo* and *Hecho cuando* (the cards are in Spanish).
+3. Implement it yourself; the folded help is there for when you get stuck.
+4. Open a pull request once *Hecho cuando* holds.
+
+## Built with
+
+- [swift-argument-parser](https://github.com/apple/swift-argument-parser): subcommands, flags and `--help`.
 
 ## License
 
-MIT © 2026 Rafael Serrano Gamarra. See [LICENSE](LICENSE).
+[MIT](LICENSE)
