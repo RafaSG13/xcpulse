@@ -95,6 +95,29 @@ struct BuildStoreTests {
         #expect(result.total == 1)
     }
 
+    @Test("sync concurrente no duplica líneas")
+    func syncConcurrent() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = BuildStore(directory: dir)
+        let scanned = (0..<50).map { record("build-\($0)") }
+        DispatchQueue.concurrentPerform(iterations: 8) { _ in
+            do {
+                _ = try store.sync(scanned: scanned)
+            } catch {
+                Issue.record(error)
+            }
+        }
+        #expect(try store.load().count == 50)
+    }
+
+    @Test("withExclusiveLock devuelve el valor de body")
+    func lockReturnsValue() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        #expect(try StoreLock.withExclusiveLock(in: dir) { 42 } == 42)
+    }
+
     @Test("línea corrupta lanza corruptLine con su número")
     func corrupt() throws {
         let dir = tempDir()
