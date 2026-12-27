@@ -72,14 +72,17 @@ public struct BuildStore: Sendable {
 
     /// Appends the scanned records whose `id` is not in the store yet (also deduplicating within `scanned`).
     /// `added` is sorted by `startedAt` ascending; `total` is the record count after syncing.
+    /// Holds ``StoreLock`` so concurrent syncs, even from other processes, cannot duplicate records.
     public func sync(scanned: [BuildRecord]) throws -> SyncResult {
-        let existing = Set(try load().map(\.id))
-        var seen = existing
-        let new =
-            scanned
-            .filter { seen.insert($0.id).inserted }
-            .sorted { $0.startedAt < $1.startedAt }
-        try append(new)
-        return SyncResult(added: new, total: existing.count + new.count)
+        try StoreLock.withExclusiveLock(in: directory) {
+            let existing = Set(try load().map(\.id))
+            var seen = existing
+            let new =
+                scanned
+                .filter { seen.insert($0.id).inserted }
+                .sorted { $0.startedAt < $1.startedAt }
+            try append(new)
+            return SyncResult(added: new, total: existing.count + new.count)
+        }
     }
 }
