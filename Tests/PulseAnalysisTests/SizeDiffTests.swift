@@ -7,11 +7,13 @@ import Testing
 struct SizeDiffTests {
     private func snapshot(
         _ sizes: [String: Int64] = [:], id: String = UUID().uuidString, at time: Double = 0,
-        app: String = "com.example.demo", source: SizeSource = .manual
+        app: String = "com.example.demo", source: SizeSource = .manual,
+        configuration: String? = nil
     ) -> SizeSnapshot {
         SizeSnapshot(
             id: UUID(uuidString: id)!, recordedAt: Date(timeIntervalSince1970: time),
-            bundleID: app, version: "1", buildNumber: "1", source: source, configuration: nil,
+            bundleID: app, version: "1", buildNumber: "1", source: source,
+            configuration: configuration,
             label: nil, buildID: nil,
             components: sizes.map { SizeComponent(name: $0.key, kind: .framework, bytes: $0.value) }
         )
@@ -85,6 +87,23 @@ struct SizeDiffTests {
 
         #expect(byApp.head == newer && byApp.base == older)
         #expect(bySource.head == newer && bySource.base == older)
+    }
+
+    @Test func pairsOnlySnapshotsOfTheNewestConfiguration() throws {
+        let debug = "Debug-iphonesimulator"
+        let older = snapshot(at: 1, source: .build, configuration: debug)
+        let release = snapshot(at: 2, source: .build, configuration: "Release-iphonesimulator")
+        let newer = snapshot(at: 3, source: .build, configuration: debug)
+
+        let pair = try latestPair(in: [older, release, newer])
+
+        #expect(pair.base == older && pair.head == newer)
+        #expect(
+            throws: SnapshotPairError.needTwo(
+                source: .build, bundleID: "com.example.demo", configuration: debug)
+        ) {
+            try latestPair(in: [release, newer])
+        }
     }
 
     @Test func needsTwoSnapshotsOfTheSameAppAndSource() {

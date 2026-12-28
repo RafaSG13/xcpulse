@@ -80,7 +80,7 @@ public func findSnapshot(
 /// Why two snapshots cannot be compared.
 public enum SnapshotPairError: Error, Equatable, CustomStringConvertible {
     case noMatch
-    case needTwo(source: SizeSource, bundleID: String)
+    case needTwo(source: SizeSource, bundleID: String, configuration: String? = nil)
     case differentApps
     case differentSources
 
@@ -89,8 +89,9 @@ public enum SnapshotPairError: Error, Equatable, CustomStringConvertible {
         switch self {
         case .noMatch:
             "no recorded size matches, run: xcpulse size record PATH"
-        case .needTwo(let source, let bundleID):
+        case .needTwo(let source, let bundleID, let configuration):
             "need at least two \(source.rawValue) snapshots of \(bundleID)"
+                + (configuration.map { " (\($0))" } ?? "")
         case .differentApps:
             "BASE and HEAD belong to different apps"
         case .differentSources:
@@ -99,9 +100,10 @@ public enum SnapshotPairError: Error, Equatable, CustomStringConvertible {
     }
 }
 
-/// The two newest snapshots of one app and source, older first.
+/// The two newest snapshots of one app, source and configuration, older first.
 ///
-/// The app and source are those of the newest snapshot that passes the given filters.
+/// All three are those of the newest snapshot that passes the given filters: sizes of different
+/// configurations, such as Debug and Release, say nothing about each other.
 public func latestPair(
     in snapshots: [SizeSnapshot], bundleID: String? = nil, source: SizeSource? = nil
 ) throws(SnapshotPairError) -> (base: SizeSnapshot, head: SizeSnapshot) {
@@ -112,9 +114,11 @@ public func latestPair(
     }
 
     let pair = SizeQuery(bundleID: newest.bundleID, source: newest.source, limit: 2)
-        .apply(to: snapshots)
+        .apply(to: snapshots.filter { $0.configuration == newest.configuration })
     guard pair.count == 2 else {
-        throw .needTwo(source: newest.source, bundleID: newest.bundleID)
+        throw .needTwo(
+            source: newest.source, bundleID: newest.bundleID,
+            configuration: newest.configuration)
     }
     return (base: pair[1], head: pair[0])
 }

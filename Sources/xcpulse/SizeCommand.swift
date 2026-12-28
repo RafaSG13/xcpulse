@@ -64,7 +64,8 @@ struct SizeDiffCommand: ParsableCommand {
         commandName: "diff",
         abstract: "Show which parts of an app grew or shrank.",
         discussion: """
-            Without BASE and HEAD, compares the two newest measurements of the same app and source.
+            Without BASE and HEAD, compares the two newest measurements of the same app, source and
+            configuration.
             With them, --app and --source are ignored.
             """
     )
