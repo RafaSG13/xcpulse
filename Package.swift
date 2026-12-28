@@ -18,6 +18,7 @@ let package = Package(
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 "PulseAnalysis",
                 "PulseFormat",
+                "PulseSim",
                 "PulseStore",
                 "PulseSystem",
                 "PulseXcode",
@@ -27,6 +28,12 @@ let package = Package(
         .target(name: "PulseAnalysis", dependencies: ["PulseModel"]),
         .target(name: "PulseFormat", dependencies: ["PulseModel"]),
         .target(name: "PulseModel"),
+        .target(name: "PulseSim", dependencies: ["PulseSystem"]),
+        .testTarget(
+            name: "PulseSimTests",
+            dependencies: ["PulseSim", "PulseSystem"],
+            swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")],
+        ),
         .target(name: "PulseStore", dependencies: ["PulseModel"]),
         .target(name: "PulseSystem"),
         .testTarget(

@@ -15,6 +15,13 @@ public struct ProcessResult: Sendable, Equatable {
     public var stdout: String
     /// Captured standard error.
     public var stderr: String
+
+    /// Creates a result.
+    public init(status: Int32, stdout: String, stderr: String) {
+        self.status = status
+        self.stdout = stdout
+        self.stderr = stderr
+    }
 }
 
 /// Runs external commands.
@@ -22,6 +29,7 @@ public protocol CommandRunning: Sendable {
     /// Runs to completion capturing output.
     func run(_ executable: String, _ arguments: [String]) throws -> ProcessResult
     /// Runs with the terminal's stdin/stdout/stderr attached; returns the exit status.
+    /// Ctrl-C interrupts the command, not the caller.
     func runAttached(_ executable: String, _ arguments: [String]) throws -> Int32
 }
 
@@ -64,13 +72,26 @@ public struct ProcessRunner: CommandRunning {
         )
     }
 
-    /// Runs with the terminal streams inherited from this process.
+    /// Runs with the terminal streams inherited from this process, forwarding SIGINT to the child.
+    ///
+    /// `Process` starts the child in its own process group, so the terminal's Ctrl-C only reaches us.
+    /// Not safe to call concurrently: the SIGINT disposition belongs to the whole process.
     public func runAttached(_ executable: String, _ arguments: [String]) throws -> Int32 {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: executable)
         process.arguments = arguments
 
+        let previousHandler = signal(SIGINT, SIG_IGN)
+        defer { signal(SIGINT, previousHandler) }
+
         try process.run()
+
+        let child = process.processIdentifier
+        let interrupts = DispatchSource.makeSignalSource(signal: SIGINT, queue: .global())
+        interrupts.setEventHandler { kill(child, SIGINT) }
+        interrupts.resume()
+        defer { interrupts.cancel() }
+
         process.waitUntilExit()
         return process.terminationStatus
     }
