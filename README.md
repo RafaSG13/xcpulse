@@ -29,6 +29,7 @@ make install
 - **Regressions, not impressions.** `builds compare` sets the median of the last days against the days before and calls each scheme a regression, an improvement or noise. With fewer than 5 builds on either side it says `insufficient data`.
 - **The cost of waiting.** `builds today` and `builds stats` add up the time spent on builds, with median, p90 and longest.
 - **Records on its own.** `agent install` loads a launchd agent that syncs every 10 minutes. A file lock keeps it from colliding with a sync you run by hand.
+- **Size without effort.** `builds sync` also measures the iOS apps each new successful build wrote, so `size diff --source build` shows the trend.
 - **Local by design.** No network access. The history is a JSONL file you can read, grep and delete.
 
 <p align="center">
@@ -101,7 +102,7 @@ Work is split into [milestones](https://github.com/RafaSG13/xcpulse/milestones),
 | Area | What it brings | Milestones | Status |
 | --- | --- | --- | --- |
 | Build history | Read, record and compare Xcode builds; background agent | M0-M4 | Done |
-| App size | Measure an `.app`, `.ipa` or `.xcarchive` and see what grew | M5 | In progress |
+| App size | Measure an `.app`, `.ipa` or `.xcarchive` and see what grew | M5 | Done |
 | Simulator | Deep links, push, permissions, status bar, screenshots, recordings | M6 | Planned |
 | Menu bar | Today's build time, regressions and simulator actions; release v0.1.0 | M7-M8 | Planned |
 | Disk | See and recover the space Xcode takes | M9 | Planned |
