@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License MIT">
 </p>
 
-**A local companion for Xcode, not a build system or a cloud service.** Today it keeps your build history, tells you when a scheme gets slower and records how much your app weighs. Size comparisons, simulator shortcuts and a menu bar app come next; see the [roadmap](#roadmap).
+**A local companion for Xcode, not a build system or a cloud service.** Today it keeps your build history, tells you when a scheme gets slower and records how much your app weighs and which parts grew. Simulator shortcuts and a menu bar app come next; see the [roadmap](#roadmap).
 
 ```sh
 git clone https://github.com/RafaSG13/xcpulse.git && cd xcpulse
@@ -91,6 +91,7 @@ Nimbus   NimbusWidgets  18s (8)      18s (10)     -3.0%   noise
 | `xcpulse agent uninstall` | Stop recording builds automatically |
 | `xcpulse size record PATH [--label TEXT]` | Measure an `.app`, `.ipa` or `.xcarchive` and record it |
 | `xcpulse size list [--app BUNDLE_ID] [--limit 20]` | List recorded sizes, newest first |
+| `xcpulse size diff [--app BUNDLE_ID] [--source manual\|build] [--top 15] [BASE HEAD]` | Show which parts of an app grew or shrank |
 
 The history lives in `~/Library/Application Support/xcpulse/`. Set `XCPULSE_HOME` to keep it somewhere else.
 
@@ -118,7 +119,6 @@ Work is split into [milestones](https://github.com/RafaSG13/xcpulse/milestones),
 <summary>Planned commands for app size and simulator</summary>
 
 ```text
-xcpulse size diff [--app BUNDLE_ID] [--source manual|build] [--top 15] [BASE] [HEAD]
 xcpulse sim open URL|FAVORITE [--device D]
 xcpulse sim push PAYLOAD|FAVORITE [--bundle-id B] [--device D]
 xcpulse sim perm grant|revoke|reset SERVICE [--bundle-id B] [--device D]
