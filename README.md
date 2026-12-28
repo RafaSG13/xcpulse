@@ -144,7 +144,7 @@ A thin executable over small libraries. The analysis and formatting ones do no I
 | --- | --- | --- |
 | `xcpulse` | all of the below, ArgumentParser | Subcommands, flags, stdout and stderr |
 | `PulseModel` | nothing | `BuildRecord` and its enums |
-| `PulseXcode` | PulseModel | Read DerivedData and its manifests |
+| `PulseXcode` | PulseModel, PulseSystem | Read DerivedData, its manifests and app bundles |
 | `PulseStore` | PulseModel | JSONL history, its location and its lock |
 | `PulseAnalysis` | PulseModel | Statistics and comparisons |
 | `PulseFormat` | PulseModel | Durations, percentages and tables |
