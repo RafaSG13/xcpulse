@@ -1,7 +1,8 @@
 import PulseSystem
 import Testing
 
-@Suite struct ProcessRunnerTests {
+// Serialized: runAttached changes the SIGINT disposition of the whole process.
+@Suite(.serialized) struct ProcessRunnerTests {
     let runner = ProcessRunner()
 
     @Test func capturesStdout() throws {
@@ -29,5 +30,15 @@ import Testing
 
     @Test func attachedReturnsStatus() throws {
         #expect(try runner.runAttached("/bin/sh", ["-c", "exit 4"]) == 4)
+    }
+
+    @Test func attachedForwardsInterruptToTheChild() throws {
+        // The child interrupts us, as Ctrl-C would, until the signal comes back to it.
+        let script = """
+            trap 'exit 7' INT
+            for _ in $(seq 100); do kill -INT $PPID; sleep 0.1; done
+            """
+
+        #expect(try runner.runAttached("/bin/sh", ["-c", script]) == 7)
     }
 }

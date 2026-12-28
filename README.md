@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License MIT">
 </p>
 
-**A local companion for Xcode, not a build system or a cloud service.** Today it keeps your build history, tells you when a scheme gets slower and records how much your app weighs and which parts grew. Simulator shortcuts and a menu bar app come next; see the [roadmap](#roadmap).
+**A local companion for Xcode, not a build system or a cloud service.** Today it keeps your build history, tells you when a scheme gets slower, records how much your app weighs and which parts grew, and shortens the simulator commands you type every day. A menu bar app comes next; see the [roadmap](#roadmap).
 
 ```sh
 git clone https://github.com/RafaSG13/xcpulse.git && cd xcpulse
@@ -30,6 +30,7 @@ make install
 - **The cost of waiting.** `builds today` and `builds stats` add up the time spent on builds, with median, p90 and longest.
 - **Records on its own.** `agent install` loads a launchd agent that syncs every 10 minutes. A file lock keeps it from colliding with a sync you run by hand.
 - **Size without effort.** `builds sync` also measures the iOS apps each new successful build wrote, so `size diff --source build` shows the trend.
+- **Simulator without the syntax.** `sim open home` opens a deep link by name, `sim statusbar clean` gets a device ready for screenshots and `sim record` captures a bug until you press Ctrl-C.
 - **Local by design.** No network access. The history is a JSONL file you can read, grep and delete.
 
 <p align="center">
@@ -93,8 +94,35 @@ Nimbus   NimbusWidgets  18s (8)      18s (10)     -3.0%   noise
 | `xcpulse size record PATH [--label TEXT]` | Measure an `.app`, `.ipa` or `.xcarchive` and record it |
 | `xcpulse size list [--app BUNDLE_ID] [--limit 20]` | List recorded sizes, newest first |
 | `xcpulse size diff [--app BUNDLE_ID] [--source manual\|build] [--top 15] [BASE HEAD]` | Show which parts of an app grew or shrank |
+| `xcpulse sim open URL\|LINK` | Open a URL, or a link from `config.json` |
+| `xcpulse sim links` | List the links in `config.json` |
+| `xcpulse sim push PAYLOAD\|PUSH [--bundle-id B]` | Send a push from a `.json` file, or one from `config.json` |
+| `xcpulse sim perm grant\|revoke\|reset SERVICE [--bundle-id B]` | Change an app permission; `reset` without `--bundle-id` affects every app |
+| `xcpulse sim statusbar clean\|reset` | Show 9:41 with full signal and battery, or restore the status bar |
+| `xcpulse sim appearance light\|dark\|toggle` | Switch between light and dark |
+| `xcpulse sim container [--bundle-id B]` | Open an app's data container in Finder |
+| `xcpulse sim screenshot [--output PATH]` | Save a PNG, on the Desktop by default |
+| `xcpulse sim record [--output PATH]` | Record a video until Ctrl-C, on the Desktop by default |
+| `xcpulse sim location LAT LON` | Simulate a location; put `--` before a negative coordinate |
+| `xcpulse config path` | Print the path of `config.json` |
+
+Every `sim` command except `links` accepts `--device NAME|UDID`; the default is `booted`.
 
 The history lives in `~/Library/Application Support/xcpulse/`. Set `XCPULSE_HOME` to keep it somewhere else.
+
+### Favorites
+
+`config.json` lives next to the history and is edited by hand. Every key is optional.
+
+```json
+{
+  "bundleID": "com.example.demo",
+  "links": { "home": "demo://home", "cart": "demo://cart" },
+  "pushes": { "order": "~/push/order-shipped.json" }
+}
+```
+
+With it, `xcpulse sim open home` opens `demo://home`, and `sim push`, `sim perm` and `sim container` use `com.example.demo` unless you pass `--bundle-id`.
 
 ## Roadmap
 
@@ -104,7 +132,7 @@ Work is split into [milestones](https://github.com/RafaSG13/xcpulse/milestones),
 | --- | --- | --- | --- |
 | Build history | Read, record and compare Xcode builds; background agent | M0-M4 | Done |
 | App size | Measure an `.app`, `.ipa` or `.xcarchive` and see what grew | M5 | Done |
-| Simulator | Deep links, push, permissions, status bar, screenshots, recordings | M6 | Planned |
+| Simulator | Deep links, push, permissions, status bar, screenshots, recordings | M6 | Done |
 | Menu bar | Today's build time, regressions and simulator actions; release v0.1.0 | M7-M8 | Planned |
 | Disk | See and recover the space Xcode takes | M9 | Planned |
 | Build context | Compare build times by branch and by Xcode version | M10 | Planned |
@@ -116,27 +144,6 @@ Work is split into [milestones](https://github.com/RafaSG13/xcpulse/milestones),
 | Simulator data | UserDefaults, Dynamic Type and contrast | M16 | Planned |
 | Signing | Provisioning profiles about to expire | M17 | Planned |
 
-<details>
-<summary>Planned commands for app size and simulator</summary>
-
-```text
-xcpulse sim open URL|FAVORITE [--device D]
-xcpulse sim push PAYLOAD|FAVORITE [--bundle-id B] [--device D]
-xcpulse sim perm grant|revoke|reset SERVICE [--bundle-id B] [--device D]
-xcpulse sim statusbar clean|reset [--device D]
-xcpulse sim appearance light|dark|toggle [--device D]
-xcpulse sim container [--bundle-id B] [--device D]
-xcpulse sim screenshot [--output PATH] [--device D]
-xcpulse sim record [--output PATH] [--device D]
-xcpulse sim location LAT LON [--device D]
-xcpulse sim links
-xcpulse config path
-```
-
-`--device` will default to `booted`.
-
-</details>
-
 ## Architecture
 
 A thin executable over small libraries. The analysis and formatting ones do no I/O.
@@ -146,12 +153,13 @@ A thin executable over small libraries. The analysis and formatting ones do no I
 | `xcpulse` | all of the below, ArgumentParser | Subcommands, flags, stdout and stderr |
 | `PulseModel` | nothing | `BuildRecord`, `SizeSnapshot` and their enums |
 | `PulseXcode` | PulseModel, PulseSystem | Read DerivedData, its manifests and app bundles |
-| `PulseStore` | PulseModel | JSONL build and size histories, their location and lock |
+| `PulseStore` | PulseModel | JSONL build and size histories, their location and lock, and `config.json` |
 | `PulseAnalysis` | PulseModel | Statistics and comparisons |
 | `PulseFormat` | PulseModel | Durations, percentages and tables |
 | `PulseSystem` | nothing | Run processes and describe the launchd agent |
+| `PulseSim` | PulseSystem | Describe `simctl` commands and run them |
 
-Two more targets are planned: `PulseSim` (simulator commands, M6) and `XcpulseBar` (menu bar app, M7).
+One more target is planned: `XcpulseBar` (menu bar app, M7).
 
 ## Development
 
