@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License MIT">
 </p>
 
-**A local companion for Xcode, not a build system or a cloud service.** Today it keeps your build history and tells you when a scheme gets slower. App size, simulator shortcuts and a menu bar app come next; see the [roadmap](#roadmap).
+**A local companion for Xcode, not a build system or a cloud service.** Today it keeps your build history, tells you when a scheme gets slower and records how much your app weighs. Size comparisons, simulator shortcuts and a menu bar app come next; see the [roadmap](#roadmap).
 
 ```sh
 git clone https://github.com/RafaSG13/xcpulse.git && cd xcpulse
@@ -89,6 +89,8 @@ Nimbus   NimbusWidgets  18s (8)      18s (10)     -3.0%   noise
 | `xcpulse agent install` | Record builds automatically every 10 minutes |
 | `xcpulse agent status` | Show whether the agent is loaded and when it last ran |
 | `xcpulse agent uninstall` | Stop recording builds automatically |
+| `xcpulse size record PATH [--label TEXT]` | Measure an `.app`, `.ipa` or `.xcarchive` and record it |
+| `xcpulse size list [--app BUNDLE_ID] [--limit 20]` | List recorded sizes, newest first |
 
 The history lives in `~/Library/Application Support/xcpulse/`. Set `XCPULSE_HOME` to keep it somewhere else.
 
@@ -99,7 +101,7 @@ Work is split into [milestones](https://github.com/RafaSG13/xcpulse/milestones),
 | Area | What it brings | Milestones | Status |
 | --- | --- | --- | --- |
 | Build history | Read, record and compare Xcode builds; background agent | M0-M4 | Done |
-| App size | Measure an `.app`, `.ipa` or `.xcarchive` and see what grew | M5 | Next |
+| App size | Measure an `.app`, `.ipa` or `.xcarchive` and see what grew | M5 | In progress |
 | Simulator | Deep links, push, permissions, status bar, screenshots, recordings | M6 | Planned |
 | Menu bar | Today's build time, regressions and simulator actions; release v0.1.0 | M7-M8 | Planned |
 | Disk | See and recover the space Xcode takes | M9 | Planned |
@@ -116,8 +118,6 @@ Work is split into [milestones](https://github.com/RafaSG13/xcpulse/milestones),
 <summary>Planned commands for app size and simulator</summary>
 
 ```text
-xcpulse size record PATH [--label TEXT]          # .app, .ipa or .xcarchive
-xcpulse size list [--app BUNDLE_ID] [--limit 20]
 xcpulse size diff [--app BUNDLE_ID] [--source manual|build] [--top 15] [BASE] [HEAD]
 xcpulse sim open URL|FAVORITE [--device D]
 xcpulse sim push PAYLOAD|FAVORITE [--bundle-id B] [--device D]
@@ -143,9 +143,9 @@ A thin executable over small libraries. The analysis and formatting ones do no I
 | Target | Depends on | Responsibility |
 | --- | --- | --- |
 | `xcpulse` | all of the below, ArgumentParser | Subcommands, flags, stdout and stderr |
-| `PulseModel` | nothing | `BuildRecord` and its enums |
+| `PulseModel` | nothing | `BuildRecord`, `SizeSnapshot` and their enums |
 | `PulseXcode` | PulseModel, PulseSystem | Read DerivedData, its manifests and app bundles |
-| `PulseStore` | PulseModel | JSONL history, its location and its lock |
+| `PulseStore` | PulseModel | JSONL build and size histories, their location and lock |
 | `PulseAnalysis` | PulseModel | Statistics and comparisons |
 | `PulseFormat` | PulseModel | Durations, percentages and tables |
 | `PulseSystem` | nothing | Run processes and describe the launchd agent |

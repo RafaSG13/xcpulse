@@ -79,3 +79,39 @@ struct FormatTests {
         )
     }
 }
+
+struct ByteFormatTests {
+    @Test(arguments: [
+        (Int64(0), "0 B"),
+        (999, "999 B"),
+        (1000, "1.0 KB"),
+        (1_234_567, "1.2 MB"),
+        (2_500_000_000, "2.50 GB"),
+    ])
+    func formatsDecimalUnits(bytes: Int64, expected: String) {
+        #expect(formatBytes(bytes) == expected)
+    }
+
+    @Test(arguments: [(Int64(1500), "+1.5 KB"), (-1500, "-1.5 KB"), (0, "0 B")])
+    func formatsSignedDeltas(bytes: Int64, expected: String) {
+        #expect(formatByteDelta(bytes) == expected)
+    }
+
+    @Test func rendersSizesWithShortIDAndDashesForMissingValues() throws {
+        let id = try #require(UUID(uuidString: "ABCDEF12-0000-0000-0000-000000000000"))
+        let snapshot = SizeSnapshot(
+            id: id, recordedAt: Date(timeIntervalSince1970: 0), bundleID: "com.example.demo",
+            version: "1.2.0", buildNumber: "42", source: .manual, configuration: nil, label: nil,
+            buildID: nil, components: [SizeComponent(name: "Demo", kind: .executable, bytes: 6000)])
+
+        let rows = sizesTable([snapshot], timeZone: .gmt)
+            .split(separator: "\n")
+            .map { $0.split(separator: " ", omittingEmptySubsequences: true).map(String.init) }
+
+        #expect(
+            rows.last == [
+                "abcdef12", "1970-01-01", "00:00", "com.example.demo", "1.2.0", "manual", "-", "-",
+                "6.0", "KB",
+            ])
+    }
+}
