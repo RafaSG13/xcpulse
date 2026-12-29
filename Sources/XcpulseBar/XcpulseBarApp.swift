@@ -21,16 +21,27 @@ struct XcpulseBarApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            MenuContent(model: model)
+            PanelView(
+                data: model.data,
+                opensAtLogin: model.opensAtLogin,
+                notice: model.notice,
+                error: model.lastError,
+                perform: model.perform
+            )
+            .task { await model.refresh() }
         } label: {
-            Label(title, systemImage: "hammer")
+            Label(title, systemImage: symbol)
                 .labelStyle(.titleAndIcon)
         }
-        .menuBarExtraStyle(.menu)
+        .menuBarExtraStyle(.window)
     }
 
     private var title: String {
-        let time = model.today.map { formatDurationShort($0.total) } ?? "–"
-        return model.regressions.isEmpty ? time : "⚠︎ \(time)"
+        model.data.today.map { formatDurationShort($0.total) } ?? "–"
+    }
+
+    /// A warning replaces the hammer while some scheme is slower.
+    private var symbol: String {
+        model.data.regressions.isEmpty ? "hammer" : "exclamationmark.triangle"
     }
 }
