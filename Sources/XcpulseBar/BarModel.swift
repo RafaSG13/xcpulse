@@ -10,6 +10,7 @@ import PulseModel
 import PulseSim
 import PulseStore
 import PulseXcode
+import ServiceManagement
 
 /// State shown in the menu bar, refreshed from DerivedData and the history.
 @MainActor @Observable final class BarModel {
@@ -24,10 +25,13 @@ import PulseXcode
     private(set) var links: [String: String] = [:]
     private(set) var lastSync: Date?
 
-    /// Kept apart so the periodic refresh does not erase a failed simulator action.
+    /// Whether the app is a login item. The user can also change it in System Settings.
+    private(set) var opensAtLogin = false
+
+    /// Kept apart so the periodic refresh does not erase a failed action.
     private var refreshError: String?
-    private var simulatorError: String?
-    var lastError: String? { simulatorError ?? refreshError }
+    private var actionError: String?
+    var lastError: String? { actionError ?? refreshError }
 
     private var loop: Task<Void, Never>?
     private var isRefreshing = false
@@ -49,6 +53,8 @@ import PulseXcode
         isRefreshing = true
         defer { isRefreshing = false }
 
+        opensAtLogin = SMAppService.mainApp.status == .enabled
+
         let snapshot = await Self.sync(
             derivedDataRoot: DerivedDataScanner.defaultRoot,
             home: PulseHome.directory(),
@@ -68,6 +74,25 @@ import PulseXcode
         refreshError = snapshot.error
     }
 
+    /// Adds the app to the login items, or removes it.
+    func setOpensAtLogin(_ enabled: Bool) {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+            actionError = nil
+        } catch {
+            actionError = "open at login: \(error.localizedDescription)"
+        }
+        let status = SMAppService.mainApp.status
+        opensAtLogin = status == .enabled
+        if enabled && status == .requiresApproval {
+            actionError = "allow xcpulse in System Settings > General > Login Items"
+        }
+    }
+
     /// Runs a command on the booted simulator off the main actor.
     func perform(_ command: SimCommand) async {
         await runSimulator { try $0.run(command) }
@@ -79,7 +104,7 @@ import PulseXcode
     }
 
     private func runSimulator(_ action: @escaping @Sendable (Simulator) throws -> Void) async {
-        simulatorError = await Self.run(action)
+        actionError = await Self.run(action)
     }
 
     /// The error message of `action`, or `nil` if it succeeded.

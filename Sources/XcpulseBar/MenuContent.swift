@@ -66,6 +66,10 @@ struct MenuContent: View {
         if let error = model.lastError {
             Text(error.replacing("\n", with: " "))
         }
+        Toggle(
+            "Open at login",
+            isOn: Binding(get: { model.opensAtLogin }, set: { model.setOpensAtLogin($0) })
+        )
         Button("Quit") {
             NSApplication.shared.terminate(nil)
         }

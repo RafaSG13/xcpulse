@@ -127,8 +127,10 @@ With it, `xcpulse sim open home` opens `demo://home`, and `sim push`, `sim perm`
 ### Menu bar
 
 ```sh
-swift run XcpulseBar
+make install-bar      # build XcpulseBar.app, copy it to ~/Applications and open it
 ```
+
+Turn on `Open at login` in its menu to keep it there. To remove it, turn that off, quit and delete `~/Applications/XcpulseBar.app`. The app is signed ad hoc and is not notarized.
 
 A hammer in the menu bar shows how long you waited for Xcode today. Its menu lists the last 5 builds, the schemes that got slower (the title then starts with `⚠︎`) and how much the last built app grew. Its `Simulator` submenu opens the links of `config.json`, cleans or restores the status bar, toggles the appearance and saves a screenshot. It records new builds and app sizes every 60 seconds, or with `Sync now`, and works alongside the agent.
 
