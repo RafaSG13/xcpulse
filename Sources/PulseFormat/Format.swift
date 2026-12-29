@@ -22,6 +22,21 @@ public func formatDuration(_ seconds: TimeInterval) -> String {
     return "\(total / 3600)h \(twoDigits(total % 3600 / 60))m"
 }
 
+/// <60 s → "45s"; <3600 → "23m" (seconds dropped); else "1h 05m".
+public func formatDurationShort(_ seconds: TimeInterval) -> String {
+    let total = max(0, Int(seconds.rounded()))
+
+    if total >= 60 && total < 3600 {
+        return "\(total / 60)m"
+    }
+    return formatDuration(seconds)
+}
+
+/// Time of day as "HH:mm".
+public func formatTime(_ date: Date, timeZone: TimeZone = .current) -> String {
+    dateFormatter("HH:mm", timeZone: timeZone).string(from: date)
+}
+
 /// `String(format: "%+.1f%%", value)`: "+29.0%", "-3.4%", "+0.0%".
 public func formatPercent(_ value: Double) -> String {
     String(format: "%+.1f%%", value)
@@ -72,7 +87,7 @@ public func buildsTable(_ records: [BuildRecord], timeZone: TimeZone = .current)
         "DATE", "PROJECT", "SCHEME", "ACTION", "DURATION", "STATUS", "ERRORS", "WARNINGS",
     ]
 
-    let formatter = tableDateFormatter(timeZone: timeZone)
+    let formatter = dateFormatter("yyyy-MM-dd HH:mm", timeZone: timeZone)
 
     let rows = records.map { record in
         [
@@ -93,7 +108,7 @@ public func buildsTable(_ records: [BuildRecord], timeZone: TimeZone = .current)
 /// Table of size measurements, in the order given.
 public func sizesTable(_ snapshots: [SizeSnapshot], timeZone: TimeZone = .current) -> String {
     let headers = ["ID", "DATE", "APP", "VERSION", "SOURCE", "CONFIG", "LABEL", "TOTAL"]
-    let formatter = tableDateFormatter(timeZone: timeZone)
+    let formatter = dateFormatter("yyyy-MM-dd HH:mm", timeZone: timeZone)
 
     let rows = snapshots.map { snapshot in
         [
@@ -111,11 +126,11 @@ public func sizesTable(_ snapshots: [SizeSnapshot], timeZone: TimeZone = .curren
     return renderTable(headers: headers, rows: rows)
 }
 
-private func tableDateFormatter(timeZone: TimeZone) -> DateFormatter {
+private func dateFormatter(_ format: String, timeZone: TimeZone) -> DateFormatter {
     let formatter = DateFormatter()
     formatter.locale = Locale(identifier: "en_US_POSIX")
     formatter.timeZone = timeZone
-    formatter.dateFormat = "yyyy-MM-dd HH:mm"
+    formatter.dateFormat = format
     return formatter
 }
 

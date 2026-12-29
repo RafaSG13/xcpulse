@@ -92,6 +92,14 @@ struct ByteFormatTests {
         #expect(formatBytes(bytes) == expected)
     }
 
+    @Test(arguments: [
+        (-3.0, "0s"), (45, "45s"), (59.5, "1m"), (1390, "23m"), (3599.5, "1h 00m"),
+        (3900, "1h 05m"),
+    ])
+    func formatsShortDurations(seconds: TimeInterval, expected: String) {
+        #expect(formatDurationShort(seconds) == expected)
+    }
+
     @Test(arguments: [(Int64(1500), "+1.5 KB"), (-1500, "-1.5 KB"), (0, "0 B")])
     func formatsSignedDeltas(bytes: Int64, expected: String) {
         #expect(formatByteDelta(bytes) == expected)

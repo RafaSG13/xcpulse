@@ -29,6 +29,32 @@ public func dailyTotals(_ builds: [BuildRecord], calendar: Calendar) -> [DailyTo
     }
 }
 
+/// One calendar day, with or without builds.
+public struct DaySlot: Sendable, Equatable {
+    /// Start of the day (`calendar.startOfDay`).
+    public var day: Date
+    /// Summary of that day's build durations; `nil` if nothing was built.
+    public var summary: DurationSummary?
+}
+
+/// The `days` calendar days ending on the day of `now`, oldest first, including days without builds.
+public func lastDays(
+    _ builds: [BuildRecord],
+    days: Int,
+    now: Date,
+    calendar: Calendar
+) -> [DaySlot] {
+    let totals = Dictionary(
+        uniqueKeysWithValues: dailyTotals(builds, calendar: calendar).map { ($0.day, $0.summary) })
+
+    return (0..<max(days, 0)).reversed().compactMap { offset in
+        calendar.date(byAdding: .day, value: -offset, to: now).map {
+            let day = calendar.startOfDay(for: $0)
+            return DaySlot(day: day, summary: totals[day])
+        }
+    }
+}
+
 /// Summary of `action == .build` records started on the same calendar day as `now`; `nil` if none.
 public func todaySummary(
     _ builds: [BuildRecord],

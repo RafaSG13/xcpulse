@@ -4,6 +4,7 @@
 //
 
 import ArgumentParser
+import PulseSim
 
 struct SimScreenshot: ParsableCommand {
 

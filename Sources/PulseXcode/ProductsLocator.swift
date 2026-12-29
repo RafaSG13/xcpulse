@@ -20,7 +20,7 @@ public struct ProductsLocator: Sendable {
     private static let tolerance: TimeInterval = 5
 
     private let derivedDataRoot: URL
-    private let analyzer: AppBundleAnalyzer
+    let analyzer: AppBundleAnalyzer
 
     /// Creates a locator for the DerivedData folder at `derivedDataRoot`.
     public init(derivedDataRoot: URL, analyzer: AppBundleAnalyzer = AppBundleAnalyzer()) {

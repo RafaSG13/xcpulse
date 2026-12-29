@@ -65,6 +65,16 @@ struct DailyTests {
         #expect(todaySummary(late, now: date(day: 11, 0, 0, 1), calendar: calendar) == nil)
     }
 
+    @Test("los últimos días incluyen los huecos y dejan fuera lo anterior")
+    func lastDaysWithGaps() {
+        let slots = lastDays(builds, days: 3, now: date(day: 12, 18), calendar: calendar)
+        #expect(slots.map(\.day) == [date(day: 10, 0), date(day: 11, 0), date(day: 12, 0)])
+        #expect(slots.map(\.summary?.total) == [180, 30, nil])
+        #expect(
+            lastDays(builds, days: 2, now: date(day: 12), calendar: calendar).map(\.summary?.total)
+                == [30, nil])
+    }
+
     @Test("solo clean hoy devuelve nil")
     func onlyClean() {
         let cleans = [record("x", action: .clean, start: date(day: 11), seconds: 5)]

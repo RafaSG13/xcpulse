@@ -6,6 +6,10 @@ import PackageDescription
 let package = Package(
     name: "xcpulse",
     platforms: [.macOS(.v15)],
+    products: [
+        .executable(name: "xcpulse", targets: ["xcpulse"]),
+        .executable(name: "XcpulseBar", targets: ["XcpulseBar"]),
+    ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2")
     ],
@@ -21,6 +25,18 @@ let package = Package(
                 "PulseSim",
                 "PulseStore",
                 "PulseSystem",
+                "PulseXcode",
+            ],
+            swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")],
+        ),
+        .executableTarget(
+            name: "XcpulseBar",
+            dependencies: [
+                "PulseAnalysis",
+                "PulseFormat",
+                "PulseModel",
+                "PulseSim",
+                "PulseStore",
                 "PulseXcode",
             ],
             swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")],

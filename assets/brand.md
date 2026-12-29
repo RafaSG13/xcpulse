@@ -48,6 +48,7 @@ File: `assets/xcpulse-icon.svg` (viewBox `0 0 120 120`).
 | `assets/workflow.svg` | README diagram, hand-maintained, light and dark through `prefers-color-scheme` |
 | `assets/terminal.png` | 584x330 card with `builds compare` and `builds stats`, used by the social preview. Real output over invented projects; the colors are added |
 | `assets/social-preview.png` | 1280x640 social preview (upload by hand) |
+| `assets/menu-bar-light.png`, `assets/menu-bar-dark.png` | The menu bar panel at 2x with invented data, rendered from `PanelView` |
 
 ## Regenerate
 

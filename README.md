@@ -5,7 +5,7 @@
 <p align="center"><b>What Xcode doesn't tell you: builds, app size, simulators.</b></p>
 
 <p align="center">
-  <a href="#installation">Installation</a> · <a href="#quick-start">Quick start</a> · <a href="#usage">Usage</a> · <a href="#roadmap">Roadmap</a>
+  <a href="#installation">Installation</a> · <a href="#quick-start">Quick start</a> · <a href="#usage">Usage</a> · <a href="#menu-bar">Menu bar</a> · <a href="#roadmap">Roadmap</a>
 </p>
 
 <p align="center">
@@ -16,11 +16,12 @@
   <img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License MIT">
 </p>
 
-**A local companion for Xcode, not a build system or a cloud service.** Today it keeps your build history, tells you when a scheme gets slower, records how much your app weighs and which parts grew, and shortens the simulator commands you type every day. A menu bar app comes next; see the [roadmap](#roadmap).
+**A local companion for Xcode, not a build system or a cloud service.** It keeps your build history, tells you when a scheme gets slower, records how much your app weighs and which parts grew, and shortens the simulator commands you type every day. Use it from the terminal or from the [menu bar](#menu-bar).
 
 ```sh
 git clone https://github.com/RafaSG13/xcpulse.git && cd xcpulse
-make install
+make install          # the xcpulse command
+make install-bar      # the menu bar app
 ```
 
 ## Highlights
@@ -31,6 +32,7 @@ make install
 - **Records on its own.** `agent install` loads a launchd agent that syncs every 10 minutes. A file lock keeps it from colliding with a sync you run by hand.
 - **Size without effort.** `builds sync` also measures the iOS apps each new successful build wrote, so `size diff --source build` shows the trend.
 - **Simulator without the syntax.** `sim open home` opens a deep link by name, `sim statusbar clean` gets a device ready for screenshots and `sim record` captures a bug until you press Ctrl-C.
+- **At a glance.** The menu bar shows today's waiting time; its panel adds the week, slower schemes, size changes and simulator buttons.
 - **Local by design.** No network access. The history is a JSONL file you can read, grep and delete.
 
 <p align="center">
@@ -53,6 +55,8 @@ make install          # release build, copied to ~/.local/bin/xcpulse
 | Swift toolchain | 6.4 or later |
 
 `~/.local/bin` has to be on your `PATH`. Use `make install PREFIX=/other/path` to install under `/other/path/bin`.
+
+To uninstall, run `xcpulse agent uninstall` if you installed the agent, then `make uninstall` with the same `PREFIX`. Your history stays.
 
 ## Quick start
 
@@ -124,6 +128,28 @@ The history lives in `~/Library/Application Support/xcpulse/`. Set `XCPULSE_HOME
 
 With it, `xcpulse sim open home` opens `demo://home`, and `sim push`, `sim perm` and `sim container` use `com.example.demo` unless you pass `--bundle-id`.
 
+## Menu bar
+
+```sh
+make install-bar      # build XcpulseBar.app, copy it to ~/Applications and open it
+```
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/menu-bar-dark.png">
+    <img src="assets/menu-bar-light.png" alt="The xcpulse menu bar panel with sample data: 7 minutes 58 seconds waiting on Xcode today, a bar chart of the last seven days, a warning that the Nimbus scheme is 37% slower, an app that grew 1.2 MB, the last five builds with their status and duration, and buttons for the booted simulator." width="340">
+  </picture>
+</p>
+
+The menu bar item shows how long you waited for Xcode today. Its hammer turns into a warning triangle while some scheme is slower. Click it to see:
+
+- Today's total, number of builds and median, over a chart of the last 7 days.
+- The schemes that got slower and how much the last built app grew or shrank.
+- The last 5 builds, with status, start time and duration.
+- Buttons for the booted simulator: screenshot, clean or restore the status bar, and light or dark. The links of `config.json` are under `Open deep link`.
+
+It records new builds and app sizes every 60 seconds, or with the sync button (⌘R), and works alongside the agent. Turn on `Open at login` to keep it there. To remove it, turn that off, quit (⌘Q) and delete `~/Applications/XcpulseBar.app`. The app is signed ad hoc and is not notarized.
+
 ## Roadmap
 
 Work is split into [milestones](https://github.com/RafaSG13/xcpulse/milestones), in this order.
@@ -133,7 +159,7 @@ Work is split into [milestones](https://github.com/RafaSG13/xcpulse/milestones),
 | Build history | Read, record and compare Xcode builds; background agent | M0-M4 | Done |
 | App size | Measure an `.app`, `.ipa` or `.xcarchive` and see what grew | M5 | Done |
 | Simulator | Deep links, push, permissions, status bar, screenshots, recordings | M6 | Done |
-| Menu bar | Today's build time, regressions and simulator actions; release v0.1.0 | M7-M8 | Planned |
+| Menu bar | Today's build time, regressions and simulator actions; release v0.1.0 | M7-M8 | Done |
 | Disk | See and recover the space Xcode takes | M9 | Planned |
 | Build context | Compare build times by branch and by Xcode version | M10 | Planned |
 | More simulator | Clean reinstall, app logs and crash reports | M11 | Planned |
@@ -143,6 +169,10 @@ Work is split into [milestones](https://github.com/RafaSG13/xcpulse/milestones),
 | Test history | Slow and flaky tests over time | M15 | Planned |
 | Simulator data | UserDefaults, Dynamic Type and contrast | M16 | Planned |
 | Signing | Provisioning profiles about to expire | M17 | Planned |
+| Menu bar freshness | Instant refresh, custom DerivedData, clean builds compared apart | M18 | Planned |
+| Builds in the panel | Project filter, build actions, weekly comparison and trends | M19 | Planned |
+| Simulator in the panel | Device picker, recording, favorite pushes and a screenshot shortcut | M20 | Planned |
+| Preferences | Settings window, time and size budgets | M21 | Planned |
 
 ## Architecture
 
@@ -158,8 +188,7 @@ A thin executable over small libraries. The analysis and formatting ones do no I
 | `PulseFormat` | PulseModel | Durations, percentages and tables |
 | `PulseSystem` | nothing | Run processes and describe the launchd agent |
 | `PulseSim` | PulseSystem | Describe `simctl` commands and run them |
-
-One more target is planned: `XcpulseBar` (menu bar app, M7).
+| `XcpulseBar` | the libraries above except PulseSystem | Menu bar app |
 
 ## Development
 
