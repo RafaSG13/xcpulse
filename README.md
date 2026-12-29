@@ -169,6 +169,10 @@ Work is split into [milestones](https://github.com/RafaSG13/xcpulse/milestones),
 | Test history | Slow and flaky tests over time | M15 | Planned |
 | Simulator data | UserDefaults, Dynamic Type and contrast | M16 | Planned |
 | Signing | Provisioning profiles about to expire | M17 | Planned |
+| Menu bar freshness | Instant refresh, custom DerivedData, clean builds compared apart | M18 | Planned |
+| Builds in the panel | Project filter, build actions, weekly comparison and trends | M19 | Planned |
+| Simulator in the panel | Device picker, recording, favorite pushes and a screenshot shortcut | M20 | Planned |
+| Preferences | Settings window, time and size budgets | M21 | Planned |
 
 ## Architecture
 
