@@ -130,7 +130,7 @@ With it, `xcpulse sim open home` opens `demo://home`, and `sim push`, `sim perm`
 swift run XcpulseBar
 ```
 
-A hammer in the menu bar shows how long you waited for Xcode today. Its menu lists the last 5 builds. It records new builds and app sizes every 60 seconds, or with `Sync now`, and works alongside the agent.
+A hammer in the menu bar shows how long you waited for Xcode today. Its menu lists the last 5 builds, the schemes that got slower (the title then starts with `⚠︎`) and how much the last built app grew. It records new builds and app sizes every 60 seconds, or with `Sync now`, and works alongside the agent.
 
 ## Roadmap
 

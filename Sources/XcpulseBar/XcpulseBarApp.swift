@@ -30,6 +30,7 @@ struct XcpulseBarApp: App {
     }
 
     private var title: String {
-        model.today.map { formatDurationShort($0.total) } ?? "–"
+        let time = model.today.map { formatDurationShort($0.total) } ?? "–"
+        return model.regressions.isEmpty ? time : "⚠︎ \(time)"
     }
 }

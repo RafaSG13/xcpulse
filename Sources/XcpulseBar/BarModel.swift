@@ -15,6 +15,10 @@ import PulseXcode
     private(set) var today: DurationSummary?
     /// Last 5 builds, newest first.
     private(set) var recent: [BuildRecord] = []
+    /// Schemes whose median build time got worse over the last 7 days.
+    private(set) var regressions: [SchemeComparison] = []
+    /// Last two sizes of the most recently built app.
+    private(set) var latestSizeDiff: SizeDiff?
     private(set) var lastSync: Date?
     private(set) var lastError: String?
 
@@ -47,7 +51,9 @@ import PulseXcode
         if let history = snapshot.history {
             today = history.today
             recent = history.recent
+            regressions = history.regressions
         }
+        latestSizeDiff = snapshot.sizeDiff
         if let syncedAt = snapshot.syncedAt {
             lastSync = syncedAt
         }
@@ -57,10 +63,12 @@ import PulseXcode
     private struct History: Sendable {
         var today: DurationSummary?
         var recent: [BuildRecord]
+        var regressions: [SchemeComparison]
     }
 
     private struct Snapshot: Sendable {
         var history: History?
+        var sizeDiff: SizeDiff?
         var syncedAt: Date?
         var error: String?
     }
@@ -90,8 +98,19 @@ import PulseXcode
             let records = try store.load()
             snapshot.history = History(
                 today: todaySummary(records, now: now, calendar: calendar),
-                recent: BuildQuery(limit: 5).apply(to: records)
+                recent: BuildQuery(limit: 5).apply(to: records),
+                regressions: compareWindows(records, now: now, days: 7, thresholdPercent: 10)
+                    .filter { $0.verdict == .regression }
             )
+        } catch {
+            snapshot.error = "\(error)"
+        }
+
+        do {
+            let sizes = try SizeStore(directory: home).load()
+            // Fails only when there is nothing to compare yet.
+            snapshot.sizeDiff = (try? latestPair(in: sizes, source: .build))
+                .map { diffSizes(base: $0.base, head: $0.head) }
         } catch {
             snapshot.error = "\(error)"
         }

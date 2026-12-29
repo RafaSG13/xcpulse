@@ -4,6 +4,7 @@
 //
 
 import AppKit
+import PulseAnalysis
 import PulseFormat
 import SwiftUI
 
@@ -24,6 +25,20 @@ struct MenuContent: View {
 
         Divider()
 
+        if model.regressions.isEmpty {
+            Text("No build regressions")
+        }
+        ForEach(model.regressions.indices, id: \.self) { index in
+            Text(regressionLine(model.regressions[index]))
+        }
+        if let diff = model.latestSizeDiff {
+            Text(
+                "Size: \(diff.head.bundleID) \(formatByteDelta(diff.totalDelta)) vs previous build"
+            )
+        }
+
+        Divider()
+
         Button("Sync now") {
             Task { await model.refresh() }
         }
@@ -34,6 +49,13 @@ struct MenuContent: View {
         Button("Quit") {
             NSApplication.shared.terminate(nil)
         }
+    }
+
+    private func regressionLine(_ comparison: SchemeComparison) -> String {
+        // A regression always has both a delta and a head summary.
+        let delta = formatPercent(comparison.deltaPercent ?? 0)
+        let median = formatDuration(comparison.head?.median ?? 0)
+        return "⚠︎ \(comparison.scheme) \(delta) (\(median))"
     }
 
     private var todayLine: String {
