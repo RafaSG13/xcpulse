@@ -41,39 +41,12 @@ struct BuildsSync: ParsableCommand {
 
     /// Measures the apps written by the new builds; a failed measurement only warns.
     private func recordSizes(of builds: [BuildRecord], derivedDataRoot: URL) throws {
-        let analyzer = AppBundleAnalyzer()
-        let locator = ProductsLocator(derivedDataRoot: derivedDataRoot, analyzer: analyzer)
-        var snapshots: [SizeSnapshot] = []
+        let measurement = ProductsLocator(derivedDataRoot: derivedDataRoot).measureSizes(of: builds)
+        measurement.warnings.forEach(warn)
 
-        for build in builds where build.isComparableBuild {
-            do {
-                for app in try locator.appsBuilt(by: build) {
-                    do {
-                        let info = try analyzer.analyze(appURL: app.appURL)
-                        snapshots.append(
-                            SizeSnapshot(
-                                recordedAt: build.endedAt,
-                                bundleID: info.bundleID,
-                                version: info.version,
-                                buildNumber: info.buildNumber,
-                                source: .build,
-                                configuration: app.configuration,
-                                label: nil,
-                                buildID: build.id,
-                                components: info.components
-                            ))
-                    } catch {
-                        warn("\(app.appURL.path(percentEncoded: false)): \(error)")
-                    }
-                }
-            } catch {
-                warn("\(build.derivedDataFolder): \(error)")
-            }
-        }
-
-        guard !snapshots.isEmpty else { return }
-        try SizeStore(directory: PulseHome.directory()).append(snapshots)
-        let count = snapshots.count
+        guard !measurement.snapshots.isEmpty else { return }
+        try SizeStore(directory: PulseHome.directory()).append(measurement.snapshots)
+        let count = measurement.snapshots.count
         print("Recorded \(count) app size \(count == 1 ? "snapshot" : "snapshots").")
     }
 

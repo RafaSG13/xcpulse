@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="License MIT">
 </p>
 
-**A local companion for Xcode, not a build system or a cloud service.** Today it keeps your build history, tells you when a scheme gets slower, records how much your app weighs and which parts grew, and shortens the simulator commands you type every day. A menu bar app comes next; see the [roadmap](#roadmap).
+**A local companion for Xcode, not a build system or a cloud service.** Today it keeps your build history, tells you when a scheme gets slower, records how much your app weighs and which parts grew, and shortens the simulator commands you type every day. A menu bar app shows today's build time; see [Menu bar](#menu-bar).
 
 ```sh
 git clone https://github.com/RafaSG13/xcpulse.git && cd xcpulse
@@ -124,6 +124,14 @@ The history lives in `~/Library/Application Support/xcpulse/`. Set `XCPULSE_HOME
 
 With it, `xcpulse sim open home` opens `demo://home`, and `sim push`, `sim perm` and `sim container` use `com.example.demo` unless you pass `--bundle-id`.
 
+### Menu bar
+
+```sh
+swift run XcpulseBar
+```
+
+A hammer in the menu bar shows how long you waited for Xcode today. Its menu lists the last 5 builds. It records new builds and app sizes every 60 seconds, or with `Sync now`, and works alongside the agent.
+
 ## Roadmap
 
 Work is split into [milestones](https://github.com/RafaSG13/xcpulse/milestones), in this order.
@@ -133,7 +141,7 @@ Work is split into [milestones](https://github.com/RafaSG13/xcpulse/milestones),
 | Build history | Read, record and compare Xcode builds; background agent | M0-M4 | Done |
 | App size | Measure an `.app`, `.ipa` or `.xcarchive` and see what grew | M5 | Done |
 | Simulator | Deep links, push, permissions, status bar, screenshots, recordings | M6 | Done |
-| Menu bar | Today's build time, regressions and simulator actions; release v0.1.0 | M7-M8 | Planned |
+| Menu bar | Today's build time, regressions and simulator actions; release v0.1.0 | M7-M8 | In progress |
 | Disk | See and recover the space Xcode takes | M9 | Planned |
 | Build context | Compare build times by branch and by Xcode version | M10 | Planned |
 | More simulator | Clean reinstall, app logs and crash reports | M11 | Planned |
@@ -158,8 +166,7 @@ A thin executable over small libraries. The analysis and formatting ones do no I
 | `PulseFormat` | PulseModel | Durations, percentages and tables |
 | `PulseSystem` | nothing | Run processes and describe the launchd agent |
 | `PulseSim` | PulseSystem | Describe `simctl` commands and run them |
-
-One more target is planned: `XcpulseBar` (menu bar app, M7).
+| `XcpulseBar` | the libraries above except PulseSystem | Menu bar app |
 
 ## Development
 
