@@ -7,6 +7,7 @@ import Foundation
 import Observation
 import PulseAnalysis
 import PulseModel
+import PulseSim
 import PulseStore
 import PulseXcode
 
@@ -19,8 +20,14 @@ import PulseXcode
     private(set) var regressions: [SchemeComparison] = []
     /// Last two sizes of the most recently built app.
     private(set) var latestSizeDiff: SizeDiff?
+    /// Favorite links of `config.json`, by name.
+    private(set) var links: [String: String] = [:]
     private(set) var lastSync: Date?
-    private(set) var lastError: String?
+
+    /// Kept apart so the periodic refresh does not erase a failed simulator action.
+    private var refreshError: String?
+    private var simulatorError: String?
+    var lastError: String? { simulatorError ?? refreshError }
 
     private var loop: Task<Void, Never>?
     private var isRefreshing = false
@@ -54,10 +61,38 @@ import PulseXcode
             regressions = history.regressions
         }
         latestSizeDiff = snapshot.sizeDiff
+        links = snapshot.links
         if let syncedAt = snapshot.syncedAt {
             lastSync = syncedAt
         }
-        lastError = snapshot.error
+        refreshError = snapshot.error
+    }
+
+    /// Runs a command on the booted simulator off the main actor.
+    func perform(_ command: SimCommand) async {
+        await runSimulator { try $0.run(command) }
+    }
+
+    /// Switches the booted simulator between light and dark.
+    func toggleAppearance() async {
+        await runSimulator { _ = try $0.toggleAppearance() }
+    }
+
+    private func runSimulator(_ action: @escaping @Sendable (Simulator) throws -> Void) async {
+        simulatorError = await Self.run(action)
+    }
+
+    /// The error message of `action`, or `nil` if it succeeded.
+    @concurrent
+    private static func run(
+        _ action: @Sendable (Simulator) throws -> Void
+    ) async -> String? {
+        do {
+            try action(Simulator())
+            return nil
+        } catch {
+            return "\(error)"
+        }
     }
 
     private struct History: Sendable {
@@ -69,6 +104,7 @@ import PulseXcode
     private struct Snapshot: Sendable {
         var history: History?
         var sizeDiff: SizeDiff?
+        var links: [String: String] = [:]
         var syncedAt: Date?
         var error: String?
     }
@@ -111,6 +147,12 @@ import PulseXcode
             // Fails only when there is nothing to compare yet.
             snapshot.sizeDiff = (try? latestPair(in: sizes, source: .build))
                 .map { diffSizes(base: $0.base, head: $0.head) }
+        } catch {
+            snapshot.error = "\(error)"
+        }
+
+        do {
+            snapshot.links = try PulseConfig.load(from: home).links
         } catch {
             snapshot.error = "\(error)"
         }

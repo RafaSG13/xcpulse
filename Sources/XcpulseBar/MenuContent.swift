@@ -6,6 +6,7 @@
 import AppKit
 import PulseAnalysis
 import PulseFormat
+import PulseSim
 import SwiftUI
 
 /// Items of the menu bar menu.
@@ -39,6 +40,25 @@ struct MenuContent: View {
 
         Divider()
 
+        Menu("Simulator") {
+            ForEach(model.links.sorted(by: { $0.key < $1.key }), id: \.key) { name, url in
+                Button(name) { perform(.openURL(url)) }
+            }
+            if !model.links.isEmpty {
+                Divider()
+            }
+            Button("Clean status bar") { perform(.statusBarClean) }
+            Button("Reset status bar") { perform(.statusBarReset) }
+            Button("Toggle appearance") {
+                Task { await model.toggleAppearance() }
+            }
+            Button("Screenshot to Desktop") {
+                perform(.screenshot(path: SimOutput.path(nil, extension: "png")))
+            }
+        }
+
+        Divider()
+
         Button("Sync now") {
             Task { await model.refresh() }
         }
@@ -49,6 +69,10 @@ struct MenuContent: View {
         Button("Quit") {
             NSApplication.shared.terminate(nil)
         }
+    }
+
+    private func perform(_ command: SimCommand) {
+        Task { await model.perform(command) }
     }
 
     private func regressionLine(_ comparison: SchemeComparison) -> String {
