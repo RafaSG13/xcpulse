@@ -25,9 +25,25 @@ public struct SchemeComparison: Sendable, Equatable {
     public var verdict: Verdict
 }
 
+/// Ids of the builds that started from scratch: the first `.build` of each (project, scheme) after
+/// a `.clean` of it. The manifest does not say so, hence it is derived from the history.
+public func cleanBuildIDs(_ builds: [BuildRecord]) -> Set<String> {
+    var cleaned: Set<SchemeKey> = []
+    var ids: Set<String> = []
+    for build in builds.sorted(by: { $0.startedAt < $1.startedAt }) {
+        let key = SchemeKey(project: build.project, scheme: build.scheme)
+        switch build.action {
+        case .clean: cleaned.insert(key)
+        case .build: if cleaned.remove(key) != nil { ids.insert(build.id) }
+        case .other: break
+        }
+    }
+    return ids
+}
+
 /// Compares the last `days` days (head, `[now - days*86400, now)`) with the `days` before (base).
 ///
-/// Only successful `.build` records count. Sorted: regression, improvement, noise, insufficientData;
+/// Only successful incremental `.build` records count: see ``cleanBuildIDs(_:)``. Sorted: regression, improvement, noise, insufficientData;
 /// inside each group by `deltaPercent` descending (nil last), then scheme.
 public func compareWindows(
     _ builds: [BuildRecord],
@@ -64,7 +80,8 @@ private func groupDurations(
     let baseStart = now.addingTimeInterval(-2 * window)
 
     var groups: [SchemeKey: WindowDurations] = [:]
-    for build in builds where build.isComparableBuild {
+    let clean = cleanBuildIDs(builds)
+    for build in builds where build.isComparableBuild && !clean.contains(build.id) {
         let key = SchemeKey(project: build.project, scheme: build.scheme)
         if (headStart..<now).contains(build.startedAt) {
             groups[key, default: WindowDurations()].head.append(build.duration)

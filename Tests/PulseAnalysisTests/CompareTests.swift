@@ -100,6 +100,34 @@ struct CompareTests {
         #expect(result.base == nil)
     }
 
+    /// `(action, scheme)` in the order they happened; returns the positions marked clean.
+    private func cleanPositions(_ steps: [(BuildAction, String)]) -> [Int] {
+        let builds = steps.enumerated().map { index, step in
+            makeBuild(
+                scheme: step.1, start: now.addingTimeInterval(Double(index)), duration: 1,
+                action: step.0)
+        }
+        // Reversed, since the history is not necessarily in order.
+        let ids = cleanBuildIDs(builds.reversed())
+        return builds.indices.filter { ids.contains(builds[$0].id) }
+    }
+
+    @Test func onlyTheFirstBuildAfterACleanIsClean() {
+        #expect(cleanPositions([(.clean, "A"), (.build, "A")]) == [1])
+        #expect(cleanPositions([(.clean, "A"), (.build, "A"), (.build, "A")]) == [1])
+        #expect(cleanPositions([(.clean, "A"), (.build, "B")]) == [])
+        #expect(cleanPositions([(.clean, "A"), (.build, "B"), (.build, "A")]) == [2])
+        #expect(cleanPositions([(.build, "A"), (.clean, "A")]) == [])
+    }
+
+    @Test func cleanBuildsDoNotCount() throws {
+        let clean = makeBuild(start: now.addingTimeInterval(-2 * day), duration: 1, action: .clean)
+        let full = makeBuild(start: now.addingTimeInterval(-2 * day + 1), duration: 600)
+        let result = try #require(compare(base(5, 60) + head(5, 60) + [clean, full]).first)
+        #expect(result.head?.count == 5)
+        #expect(result.verdict == .noise)
+    }
+
     @Test func sortOrder() {
         let builds =
             base(5, 60, scheme: "Noise") + head(5, 60, scheme: "Noise")
