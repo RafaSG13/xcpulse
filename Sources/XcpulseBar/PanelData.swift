@@ -23,6 +23,8 @@ struct PanelData: Sendable {
     var recent: [BuildRecord] = []
     /// Schemes whose median build time got worse over the last 7 days.
     var regressions: [SchemeComparison] = []
+    /// What the latest built scheme lacks to be compared; shown when there are no regressions.
+    var shortfall: Shortfall?
     /// Last two sizes of the most recently built app.
     var sizeDiff: SizeDiff?
     /// Favorite links of `config.json`, by name.
@@ -40,8 +42,9 @@ struct PanelData: Sendable {
         today = todaySummary(builds, now: now, calendar: calendar)
         week = lastDays(builds, days: 7, now: now, calendar: calendar)
         recent = Array(builds.prefix(5))
-        regressions = compareWindows(builds, now: now, days: 7, thresholdPercent: 10)
-            .filter { $0.verdict == .regression }
+        let comparisons = compareWindows(builds, now: now, days: 7, thresholdPercent: 10)
+        regressions = comparisons.filter { $0.verdict == .regression }
+        shortfall = latestShortfall(builds, comparisons: comparisons)
         // Sizes are per app, not per project: those of a project are the ones its builds produced.
         let measured = project == nil ? sizes : snapshots(sizes, of: builds)
         // Fails only when there is nothing to compare yet.

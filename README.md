@@ -27,7 +27,7 @@ make install-bar      # the menu bar app
 ## Highlights
 
 - **History that outlives DerivedData.** Xcode keeps only one or two build logs per project. xcpulse records every build it finds once, in a file it never trims.
-- **Regressions, not impressions.** `builds compare` sets the median of the last days against the days before and calls each scheme a regression, an improvement or noise. With fewer than 5 builds on either side it says `insufficient data`.
+- **Regressions, not impressions.** `builds compare` sets the median of the last days against the days before and calls each scheme a regression, an improvement or noise. With fewer than 5 builds on either side it says `insufficient data`. The first build of a scheme after a clean is left out, so full builds are not compared with incremental ones.
 - **The cost of waiting.** `builds today` and `builds stats` add up the time spent on builds, with median, p90 and longest.
 - **Records on its own.** `agent install` loads a launchd agent that syncs every 10 minutes. A file lock keeps it from colliding with a sync you run by hand.
 - **Size without effort.** `builds sync` also measures the iOS apps each new successful build wrote, so `size diff --source build` shows the trend.
@@ -144,13 +144,13 @@ make install-bar      # build XcpulseBar.app, copy it to ~/Applications and open
 The menu bar item shows how long you waited for Xcode today. Its hammer turns into a warning triangle while some scheme is slower. Click it to see:
 
 - Today's total, number of builds and median, over a chart of the last 7 days.
-- The schemes that got slower and how much the last built app grew or shrank.
+- The schemes that got slower and how much the last built app grew or shrank. With no slower scheme it says `No build regressions`, or how many builds the last built one still needs to be compared.
 - The last 5 builds, with status, start time and duration.
 - Buttons for the booted simulator: screenshot, clean or restore the status bar, and light or dark. The links of `config.json` are under `Open deep link`.
 
 The selector at the top shows one project instead of `All projects`: the total, the chart, the warnings, the builds and the menu bar number follow it, and the app remembers the choice. Sizes of a project are those recorded after its builds.
 
-It records new builds and app sizes every 60 seconds, or with the sync button (⌘R), and works alongside the agent. Turn on `Open at login` to keep it there. To remove it, turn that off, quit (⌘Q) and delete `~/Applications/XcpulseBar.app`. The app is signed ad hoc and is not notarized.
+It records new builds and app sizes a few seconds after Xcode finishes a build, every 60 seconds as a fallback, or with the sync button (⌘R), and works alongside the agent. Turn on `Open at login` to keep it there. To remove it, turn that off, quit (⌘Q) and delete `~/Applications/XcpulseBar.app`. The app is signed ad hoc and is not notarized.
 
 ## Roadmap
 
