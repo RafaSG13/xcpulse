@@ -26,6 +26,9 @@ import ServiceManagement
     private var actionError: String?
     var lastError: String? { actionError ?? data.error }
 
+    /// Project the user picked, even if the history has no builds of it.
+    private var selectedProject: String?
+
     private var loop: Task<Void, Never>?
     private var isRefreshing = false
 
@@ -48,12 +51,20 @@ import ServiceManagement
 
         opensAtLogin = SMAppService.mainApp.status == .enabled
 
-        data = await Self.sync(
+        var next = await Self.sync(
             previous: data,
             derivedDataRoot: DerivedDataScanner.defaultRoot,
             home: PulseHome.directory(),
-            now: .now,
-            calendar: .current)
+            now: .now)
+        // Filtered here, so a project picked during the sync is not lost.
+        next.show(project: selectedProject, now: .now, calendar: .current)
+        data = next
+    }
+
+    /// Shows only the builds of `project`, or of every project if it is `nil`.
+    func select(project: String?) {
+        selectedProject = project
+        data.show(project: project, now: .now, calendar: .current)
     }
 
     /// Adds the app to the login items, or removes it.
@@ -127,10 +138,9 @@ import ServiceManagement
     /// Whatever cannot be read keeps its `previous` history.
     @concurrent
     private static func sync(
-        previous: PanelData, derivedDataRoot: URL, home: URL, now: Date, calendar: Calendar
+        previous: PanelData, derivedDataRoot: URL, home: URL, now: Date
     ) async -> PanelData {
         var next = previous
-        next.sizeDiff = nil
         next.links = [:]
         next.error = nil
         let store = BuildStore(directory: home)
@@ -149,21 +159,13 @@ import ServiceManagement
 
         // Loaded even after a failed sync: the history outlives DerivedData.
         do {
-            let records = try store.load()
-            next.today = todaySummary(records, now: now, calendar: calendar)
-            next.week = lastDays(records, days: 7, now: now, calendar: calendar)
-            next.recent = BuildQuery(limit: 5).apply(to: records)
-            next.regressions = compareWindows(records, now: now, days: 7, thresholdPercent: 10)
-                .filter { $0.verdict == .regression }
+            next.records = try store.load()
         } catch {
             next.error = "\(error)"
         }
 
         do {
-            let sizes = try SizeStore(directory: home).load()
-            // Fails only when there is nothing to compare yet.
-            next.sizeDiff = (try? latestPair(in: sizes, source: .build))
-                .map { diffSizes(base: $0.base, head: $0.head) }
+            next.sizes = try SizeStore(directory: home).load()
         } catch {
             next.error = "\(error)"
         }

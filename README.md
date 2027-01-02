@@ -148,6 +148,8 @@ The menu bar item shows how long you waited for Xcode today. Its hammer turns in
 - The last 5 builds, with status, start time and duration.
 - Buttons for the booted simulator: screenshot, clean or restore the status bar, and light or dark. The links of `config.json` are under `Open deep link`.
 
+The selector at the top shows one project instead of `All projects`: the total, the chart, the warnings, the builds and the menu bar number follow it, and the app remembers the choice. Sizes of a project are those recorded after its builds.
+
 It records new builds and app sizes every 60 seconds, or with the sync button (⌘R), and works alongside the agent. Turn on `Open at login` to keep it there. To remove it, turn that off, quit (⌘Q) and delete `~/Applications/XcpulseBar.app`. The app is signed ad hoc and is not notarized.
 
 ## Roadmap
