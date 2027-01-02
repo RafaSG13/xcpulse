@@ -10,11 +10,14 @@ import SwiftUI
 @main
 struct XcpulseBarApp: App {
     @State private var model: BarModel
+    /// Last project picked in the panel; empty for all of them.
+    @AppStorage("project") private var savedProject = ""
 
     init() {
         // Without an Info.plist the process would show up in the Dock.
         NSApplication.shared.setActivationPolicy(.accessory)
         let model = BarModel()
+        model.select(project: _savedProject.wrappedValue.isEmpty ? nil : _savedProject.wrappedValue)
         model.start()
         _model = State(initialValue: model)
     }
@@ -23,6 +26,12 @@ struct XcpulseBarApp: App {
         MenuBarExtra {
             PanelView(
                 data: model.data,
+                project: Binding(
+                    get: { model.data.project },
+                    set: {
+                        savedProject = $0 ?? ""
+                        model.select(project: $0)
+                    }),
                 opensAtLogin: model.opensAtLogin,
                 notice: model.notice,
                 error: model.lastError,

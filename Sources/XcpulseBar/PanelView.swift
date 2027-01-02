@@ -12,6 +12,8 @@ import SwiftUI
 /// Panel that opens from the menu bar item.
 struct PanelView: View {
     let data: PanelData
+    /// Project being shown; `nil` for all of them.
+    @Binding var project: String?
     let opensAtLogin: Bool
     /// Result of the last simulator action.
     let notice: String?
@@ -20,6 +22,9 @@ struct PanelView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if !data.projects.isEmpty {
+                projectPicker
+            }
             header
             if data.week.contains(where: { $0.summary != nil }) {
                 weekChart
@@ -35,6 +40,16 @@ struct PanelView: View {
         .padding(16)
         .frame(width: 340)
         .tint(.brand)
+    }
+
+    private var projectPicker: some View {
+        Picker("Project", selection: $project) {
+            Text("All projects").tag(String?.none)
+            ForEach(data.projects, id: \.self) { name in
+                Text(name).tag(String?.some(name))
+            }
+        }
+        .labelsHidden()
     }
 
     // MARK: Today
