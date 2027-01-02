@@ -128,6 +128,26 @@ struct CompareTests {
         #expect(result.verdict == .noise)
     }
 
+    @Test(arguments: [(5, 3, 2), (4, 1, 5), (5, 5, 0), (9, 9, 0), (0, 0, 10)])
+    func countsMissingBuilds(inBase: Int, inHead: Int, missing: Int) {
+        // The failed build keeps the scheme known when both windows are empty.
+        let failed = makeBuild(start: now.addingTimeInterval(-day), duration: 1, status: .failed)
+        let builds = base(inBase, 60) + head(inHead, 60) + [failed]
+
+        #expect(
+            latestShortfall(builds, comparisons: compare(builds))
+                == Shortfall(scheme: "App", missing: missing))
+    }
+
+    @Test func shortfallIsOfTheLatestBuiltScheme() {
+        let builds = head(3, 60, scheme: "New") + base(5, 60, scheme: "Old")
+
+        #expect(
+            latestShortfall(builds, comparisons: compare(builds))
+                == Shortfall(scheme: "New", missing: 7))
+        #expect(latestShortfall([], comparisons: []) == nil)
+    }
+
     @Test func sortOrder() {
         let builds =
             base(5, 60, scheme: "Noise") + head(5, 60, scheme: "Noise")

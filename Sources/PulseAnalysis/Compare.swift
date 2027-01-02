@@ -14,6 +14,41 @@ public enum Verdict: String, Sendable, Equatable {
     case insufficientData = "insufficient data"
 }
 
+/// Builds each window needs before a scheme gets a verdict.
+public let defaultMinSamples = 5
+
+/// How many builds a scheme still needs before it can be compared.
+public struct Shortfall: Sendable, Equatable {
+    public var scheme: String
+    /// Zero when the scheme already has enough builds.
+    public var missing: Int
+
+    /// Creates a shortfall.
+    public init(scheme: String, missing: Int) {
+        self.scheme = scheme
+        self.missing = missing
+    }
+}
+
+/// The shortfall of the most recently built scheme, given the `comparisons` made of `builds`;
+/// `nil` if nothing was ever built.
+public func latestShortfall(
+    _ builds: [BuildRecord],
+    comparisons: [SchemeComparison],
+    minSamples: Int = defaultMinSamples
+) -> Shortfall? {
+    let latest = builds.filter { $0.action == .build }.max { $0.startedAt < $1.startedAt }
+    guard let latest else { return nil }
+    // A scheme with no comparable build in either window has no comparison at all.
+    let comparison = comparisons.first {
+        $0.project == latest.project && $0.scheme == latest.scheme
+    }
+    let missing =
+        max(minSamples - (comparison?.base?.count ?? 0), 0)
+        + max(minSamples - (comparison?.head?.count ?? 0), 0)
+    return Shortfall(scheme: latest.scheme, missing: missing)
+}
+
 /// Median build time of one (project, scheme) in the base window versus the head window.
 public struct SchemeComparison: Sendable, Equatable {
     public var project: String
@@ -43,14 +78,15 @@ public func cleanBuildIDs(_ builds: [BuildRecord]) -> Set<String> {
 
 /// Compares the last `days` days (head, `[now - days*86400, now)`) with the `days` before (base).
 ///
-/// Only successful incremental `.build` records count: see ``cleanBuildIDs(_:)``. Sorted: regression, improvement, noise, insufficientData;
-/// inside each group by `deltaPercent` descending (nil last), then scheme.
+/// Only successful incremental `.build` records count: see ``cleanBuildIDs(_:)``.
+/// Sorted: regression, improvement, noise, insufficientData; inside each group by
+/// `deltaPercent` descending (nil last), then scheme.
 public func compareWindows(
     _ builds: [BuildRecord],
     now: Date,
     days: Int,
     thresholdPercent: Double,
-    minSamples: Int = 5
+    minSamples: Int = defaultMinSamples
 ) -> [SchemeComparison] {
     groupDurations(builds, now: now, days: days)
         .map { key, durations in

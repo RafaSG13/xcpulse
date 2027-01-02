@@ -144,7 +144,7 @@ make install-bar      # build XcpulseBar.app, copy it to ~/Applications and open
 The menu bar item shows how long you waited for Xcode today. Its hammer turns into a warning triangle while some scheme is slower. Click it to see:
 
 - Today's total, number of builds and median, over a chart of the last 7 days.
-- The schemes that got slower and how much the last built app grew or shrank.
+- The schemes that got slower and how much the last built app grew or shrank. With no slower scheme it says `No build regressions`, or how many builds the last built one still needs to be compared.
 - The last 5 builds, with status, start time and duration.
 - Buttons for the booted simulator: screenshot, clean or restore the status bar, and light or dark. The links of `config.json` are under `Open deep link`.
 

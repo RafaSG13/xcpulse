@@ -29,7 +29,7 @@ struct PanelView: View {
             if data.week.contains(where: { $0.summary != nil }) {
                 weekChart
             }
-            if !data.regressions.isEmpty || data.sizeDiff != nil {
+            if data.shortfall != nil || data.sizeDiff != nil {
                 alerts
             }
             recentBuilds
@@ -130,6 +130,11 @@ struct PanelView: View {
 
     private var alerts: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if data.regressions.isEmpty, let shortfall = data.shortfall {
+                Text(regressionNote(shortfall))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
             ForEach(data.regressions.prefix(3), id: \.name) { comparison in
                 alertRow(
                     symbol: "exclamationmark.triangle.fill",
@@ -153,6 +158,13 @@ struct PanelView: View {
                     value: formatByteDelta(diff.totalDelta))
             }
         }
+    }
+
+    /// Why there is no regression warning.
+    private func regressionNote(_ shortfall: Shortfall) -> String {
+        guard shortfall.missing > 0 else { return "No build regressions" }
+        let builds = shortfall.missing == 1 ? "build" : "builds"
+        return "\(shortfall.scheme): \(shortfall.missing) more \(builds) needed to compare"
     }
 
     private func alertRow(
