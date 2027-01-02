@@ -30,9 +30,12 @@ import ServiceManagement
     private var selectedProject: String?
 
     private var loop: Task<Void, Never>?
+    private var watch: Task<Void, Never>?
     private var isRefreshing = false
+    /// A refresh was asked for while another was running, which may have already scanned.
+    private var needsRefresh = false
 
-    /// Launches the 60 s refresh loop once.
+    /// Launches once the refresh after each build and the 60 s loop that backs it up.
     func start() {
         guard loop == nil else { return }
         loop = Task {
@@ -41,24 +44,36 @@ import ServiceManagement
                 try? await Task.sleep(for: .seconds(60))
             }
         }
+        watch = Task {
+            let changes = DerivedDataWatcher.changes(root: DerivedDataScanner.defaultRoot)
+            for await _ in changes {
+                await refresh()
+            }
+        }
     }
 
-    /// Scans, syncs and loads off the main actor; a call during another refresh does nothing.
+    /// Scans, syncs and loads off the main actor; a call during another refresh makes it run again.
     func refresh() async {
-        guard !isRefreshing else { return }
+        guard !isRefreshing else {
+            needsRefresh = true
+            return
+        }
         isRefreshing = true
         defer { isRefreshing = false }
 
         opensAtLogin = SMAppService.mainApp.status == .enabled
 
-        var next = await Self.sync(
-            previous: data,
-            derivedDataRoot: DerivedDataScanner.defaultRoot,
-            home: PulseHome.directory(),
-            now: .now)
-        // Filtered here, so a project picked during the sync is not lost.
-        next.show(project: selectedProject, now: .now, calendar: .current)
-        data = next
+        repeat {
+            needsRefresh = false
+            var next = await Self.sync(
+                previous: data,
+                derivedDataRoot: DerivedDataScanner.defaultRoot,
+                home: PulseHome.directory(),
+                now: .now)
+            // Filtered here, so a project picked during the sync is not lost.
+            next.show(project: selectedProject, now: .now, calendar: .current)
+            data = next
+        } while needsRefresh
     }
 
     /// Shows only the builds of `project`, or of every project if it is `nil`.

@@ -20,6 +20,14 @@ public struct DerivedDataScanner: @unchecked Sendable {
             .appending(path: "Library/Developer/Xcode/DerivedData", directoryHint: .isDirectory)
     }
 
+    /// Where Xcode keeps the build manifest inside each folder of DerivedData.
+    private static let manifestSubpath = "Logs/Build/LogStoreManifest.plist"
+
+    /// Whether `path` is the build manifest of a project, which Xcode rewrites after each build.
+    public static func isBuildManifest(_ path: String) -> Bool {
+        path.hasSuffix("/" + manifestSubpath)
+    }
+
     let root: URL
     let fileManager: FileManager
 
@@ -52,7 +60,7 @@ public struct DerivedDataScanner: @unchecked Sendable {
         for folder in folders.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
             let manifestURL =
                 folder
-                .appending(path: "Logs/Build/LogStoreManifest.plist", directoryHint: .notDirectory)
+                .appending(path: Self.manifestSubpath, directoryHint: .notDirectory)
             let manifestPath = manifestURL.path(percentEncoded: false)
             guard fileManager.fileExists(atPath: manifestPath) else { continue }
 

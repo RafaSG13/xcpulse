@@ -150,7 +150,7 @@ The menu bar item shows how long you waited for Xcode today. Its hammer turns in
 
 The selector at the top shows one project instead of `All projects`: the total, the chart, the warnings, the builds and the menu bar number follow it, and the app remembers the choice. Sizes of a project are those recorded after its builds.
 
-It records new builds and app sizes every 60 seconds, or with the sync button (⌘R), and works alongside the agent. Turn on `Open at login` to keep it there. To remove it, turn that off, quit (⌘Q) and delete `~/Applications/XcpulseBar.app`. The app is signed ad hoc and is not notarized.
+It records new builds and app sizes a few seconds after Xcode finishes a build, every 60 seconds as a fallback, or with the sync button (⌘R), and works alongside the agent. Turn on `Open at login` to keep it there. To remove it, turn that off, quit (⌘Q) and delete `~/Applications/XcpulseBar.app`. The app is signed ad hoc and is not notarized.
 
 ## Roadmap
 
